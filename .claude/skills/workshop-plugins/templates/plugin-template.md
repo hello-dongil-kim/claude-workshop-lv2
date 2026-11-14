@@ -37,6 +37,31 @@
 
 ---
 
+## 로컬 설치용 마켓플레이스 카탈로그
+
+플러그인을 설치하려면 그 플러그인을 목록에 올린 마켓플레이스가 있어야 한다. 로컬에서는 폴더 하나면 된다.
+
+```text
+{marketplace-name}/
+├── .claude-plugin/
+│   └── marketplace.json        # 카탈로그
+└── {plugin-name}/              # 위 기본 구조의 플러그인 폴더
+```
+
+```json
+{
+  "name": "{marketplace-name}",
+  "owner": { "name": "{이름 또는 팀명}" },
+  "plugins": [
+    { "name": "{plugin-name}", "source": "./{plugin-name}", "description": "{한 줄 요약}" }
+  ]
+}
+```
+
+설치: `/plugin marketplace add {마켓플레이스 폴더 경로}` → `/plugin install {plugin-name}@{marketplace-name}`
+
+---
+
 ## 작성 가이드
 
 ### 1. 이름 (plugin-name)

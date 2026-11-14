@@ -61,11 +61,12 @@
 ```text
 1단계: Claude에게 물어보기
   "방금 설정한 MCP 서버(또는 Hook)가 작동하지 않아.
-   settings.json을 확인하고 문제를 찾아줘."
+   설정 파일을 확인하고 문제를 찾아줘."
+   (Hook은 .claude/settings.json, MCP는 .mcp.json 또는 ~/.claude.json)
   → 대부분 여기서 해결됨
 
 2단계: 설정 파일 직접 확인 요청
-  ".claude/settings.json 내용을 보여줘."
+  "Hook이면 .claude/settings.json, MCP면 .mcp.json 내용을 보여줘."
   → Claude가 읽고 오류를 지적해줌
 
 3단계: 초기화 후 재설정

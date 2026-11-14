@@ -92,7 +92,7 @@ model: sonnet / tools: WebSearch, Read, Write
 > ✅ **이렇게 되면 성공:** `.claude/agents/<이름>.md`를 만든 뒤 `@` 자동완성 목록에 그 이름이 보이고, `@agent-<이름> [지시]`(또는 목록에서 선택)로 호출했을 때 정의한 산출물 형식대로 결과가 돌아오면 — 생성→호출→결과 확인까지 완주한 것이다.
 
 **막힐 때:**
-- `@` 목록에 안 보이면 경로가 `.claude/agents/{에이전트명}.md`인지 확인한다.
+- `@` 목록에 안 보이면 경로가 `.claude/agents/{에이전트명}.md`인지 확인한다. 이 세션에서 `.claude/agents/` 폴더를 처음 만들었다면 Claude Code를 다시 시작한 뒤 호출한다.
 - `@agent-에이전트명`으로 호출이 안 되면 frontmatter의 `name`과 호출명이 글자까지 같은지 본다(하이픈·밑줄).
 - 에이전트가 도구를 못 쓰면 frontmatter의 `tools:`에 필요한 도구가 있는지 본다.
 - 그래도 안 되면 Claude에게 "정의 파일을 확인하고 문제를 찾아줘"라고 시킨다. 단계별 문구는 `references/more.md`의 "자주 발생하는 문제와 해결법"에 있다.

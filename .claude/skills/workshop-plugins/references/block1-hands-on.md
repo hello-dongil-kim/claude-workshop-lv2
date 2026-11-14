@@ -88,17 +88,19 @@ Step 2에서 만든 Skill 1개를 **플러그인 1개로 묶어 로컬에 설치
 ```text
 방금 만든 {스킬명} Skill을 플러그인으로 묶어줘.
 @templates/plugin-template.md 를 참고해서:
-1. {plugin-name}/ 폴더를 만들고, .claude-plugin/plugin.json (name, description, version) 생성
-2. 그 안 skills/ 아래로 내 SKILL.md를 옮겨 배치
-3. 이 폴더를 로컬 마켓플레이스로 추가하고 플러그인을 설치하는 명령을 알려줘 (/plugin marketplace add {경로}, /plugin install {이름}@{마켓플레이스})
+1. {marketplace-name}/ 폴더를 만들고, .claude-plugin/marketplace.json (name, owner.name, plugins 목록 — 항목마다 name과 source: "./{plugin-name}") 생성
+2. 그 안에 {plugin-name}/ 폴더를 만들고, .claude-plugin/plugin.json (name, description, version) 생성
+3. {plugin-name}/skills/ 아래로 내 SKILL.md를 옮겨 배치
+4. 마켓플레이스 폴더를 추가하고 플러그인을 설치하는 명령을 알려줘 (/plugin marketplace add {마켓플레이스 폴더 경로}, /plugin install {plugin-name}@{marketplace-name})
 ```
 
-- Claude가 만든 폴더 구조를 확인한다: `plugin.json`은 `.claude-plugin/` **안**에, `skills/`는 플러그인 **루트**에 있어야 한다.
+- Claude가 만든 폴더 구조를 확인한다: 마켓플레이스 폴더의 `.claude-plugin/marketplace.json`(카탈로그)이 있고, 플러그인 폴더에는 `plugin.json`이 `.claude-plugin/` **안**에, `skills/`는 플러그인 **루트**에 있어야 한다.
 - 안내받은 명령으로 로컬 설치한 뒤, 설치 목록(`/plugin` → Installed 탭)에 내 플러그인이 보이는지, 스킬이 `{플러그인명}:{스킬명}` 네임스페이스로 호출되는지 확인한다.
 
 > ✅ **이렇게 되면 성공:** 내 Skill이 들어간 플러그인이 설치 목록(`/plugin` → Installed 탭)에 뜨고, 해당 스킬을 `{플러그인명}:{스킬명}`으로 호출했을 때 정상 작동하면 — 스킬 제작부터 플러그인 패키징·로컬 설치까지 완주한 것이다.
 
 **막힐 때:**
+- `/plugin marketplace add`가 실패하면 그 폴더에 `.claude-plugin/marketplace.json`이 있는지, `source`가 플러그인 폴더를 가리키는지 본다.
 - 설치 목록에 내 플러그인이 안 보이면 `plugin.json`이 `.claude-plugin/` 안에 있는지, `skills/`가 플러그인 루트에 있는지 본다.
 - 설치해 볼 플러그인이 없거나 회사 규정으로 설치가 막혀 있으면 Step 1과 Step 4는 건너뛴다. Step 2~3(내 Skill을 만들고 자동 로딩 확인)까지를 완료로 한다.
 - Skill이 자동으로 안 켜지면 description의 키워드부터 본다(Session 2 Block 2).
