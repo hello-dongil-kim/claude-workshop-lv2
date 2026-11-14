@@ -97,7 +97,7 @@
 | Claude Code | 설치 완료 (IDE 확장, 데스크톱 앱, 웹 앱, CLI 중 하나) |
 | 계정 | Claude Pro, Max, Ultra, Team, Enterprise 중 하나 |
 | OS | macOS 13.0+ / Windows 10 (1809)+ |
-| IDE | VS Code (권장), Cursor, Google Antigravity 등 VS Code 기반 IDE. 또는 데스크톱 앱/웹 앱(claude.ai/code) |
+| IDE | VS Code (권장), Cursor. 그 밖의 VS Code 기반 IDE는 Open VSX에서 설치. 또는 데스크톱 앱/웹 앱(claude.ai/code) |
 | 인터넷 | 필요 |
 
 ---
@@ -112,7 +112,7 @@ IDE, 터미널, 또는 데스크톱 앱 중 편한 환경에서 진행합니다.
 | ---- | ---- |
 | **시작** | IDE에서 claude-workshop-lv2 폴더 열기 (File → Open Folder) → Claude Code 패널 자동 활성화 |
 | **대화** | Claude Code 패널의 입력창에 메시지 또는 `/` 명령어 입력 |
-| **새 세션** | 패널 상단 `+` 버튼 또는 `New Chat` |
+| **새 세션** | 명령 팔레트(`Cmd/Ctrl+Shift+P`)에서 'Claude Code: Open in New Tab' 실행. 입력창에 `/clear`를 쳐도 새 대화가 된다 |
 | **파일 확인** | 에디터에서 바로 열림 — 변경사항을 실시간으로 볼 수 있어 편리 |
 | **터미널 명령** | IDE 내장 터미널 사용 (예: `claude mcp add ...`) |
 
@@ -171,6 +171,17 @@ Session 1  →  Session 2  →  Session 3  →  Session 4  →  Workshop
 | **S4** | Agents — 작업 위임 | 3 | Subagent 설계 | `/session4-agents` |
 | **WS** | Plugins — 팀에 배포하기 | 2 | 나만의 Skill 완성 | `/workshop-plugins` |
 
+### 필수 구간과 선택 구간
+
+| 구간 | 세션 | 누구에게 |
+| ---- | ---- | -------- |
+| **필수** (~81분) | S1 CLAUDE.md, S2 Skills | 모두. 비개발 실무자 과정은 여기까지 하면 다음 편으로 갈 수 있다 |
+| **선택** (~90분) | S3 MCP & Hooks, S4 Agents, WS Plugins | 외부 도구 연결·위임·배포까지 직접 해 보고 싶은 사람. 회사 규정상 외부 연결·플러그인 설치가 막혀 있으면 개념만 읽는다 |
+
+### 마친 뒤 — 다음 편
+
+필수 구간을 마치면 **CLAUDE.md와 Skill 1개**가 남는다. 이 둘을 들고 [Lv.3 — 업무 자동화](https://github.com/hello-dongil-kim/claude-workshop-automation)로 간다. 반복 업무 하나를 문제 정의부터 예약 실행·운영까지 한 바퀴 돈다. 전체 순서와 진단은 [로드맵](https://github.com/hello-dongil-kim/claude-workshop)에 있다.
+
 ---
 
 ## 진행 방법
@@ -186,9 +197,9 @@ Session 1  →  Session 2  →  Session 3  →  Session 4  →  Workshop
 | Phase | 내용 | 사용자 액션 |
 | ----- | ---- | ---------- |
 | **A** | 개념 설명 + 실습 안내 | 직접 실행해보기 |
-| **B** | 퀴즈 | 정답 선택 → 피드백 → 다음 블록 |
+| **B** | 산출물 확인 → 퀴즈 | 정답 선택 → 피드백 → 다음 블록 |
 
-실행이 끝나면 "완료" 또는 "다음"이라고 입력하세요.
+실행이 끝나면 "완료" 또는 "다음"이라고 입력하세요. 튜터는 퀴즈 전에 그 블록에서 만들기로 한 것이 실제로 있는지 먼저 봅니다. 없으면 퀴즈를 미루고 해당 Step으로 돌려보냅니다.
 
 ### 3. 세션 간 이동
 
@@ -217,24 +228,26 @@ claude-workshop-lv2/
 └── .claude/skills/
     ├── session1-claude-md/        ★☆☆☆☆  ~46분
     │   ├── SKILL.md
-    │   ├── references/ (4)
+    │   ├── references/ (블록 4 + more.md)
     │   └── templates/ (1)
     ├── session2-skills/           ★★★☆☆  ~35분
     │   ├── SKILL.md
-    │   ├── references/ (3)
+    │   ├── references/ (블록 3 + more.md)
     │   └── templates/ (1)
     ├── session3-mcp-hooks/        ★★★★☆  ~30분
     │   ├── SKILL.md
-    │   ├── references/ (3)
+    │   ├── references/ (블록 3 + more.md)
     │   └── templates/ (1)
     ├── session4-agents/           ★★★★★  ~35분
     │   ├── SKILL.md
-    │   ├── references/ (3)
+    │   ├── references/ (블록 3 + more.md)
     │   └── templates/ (1)
     └── workshop-plugins/          실습    ~25분
         ├── SKILL.md
-        ├── references/ (2)
+        ├── references/ (블록 2 + more.md)
         └── templates/ (1)
+
+scripts/check_blocks.py            블록 구조 검사 (만드는 사람용)
 ```
 
 ---
@@ -289,6 +302,7 @@ Claude Code를 처음 시작하는 분을 위한 순서:
 | `/session1-claude-md`가 안 됨 | Claude Code 패널에서 `/` 입력 후 자동완성 목록 확인 |
 | 퀴즈가 Phase A에서 나옴 | "STOP PROTOCOL을 따라줘"라고 리마인드 |
 | 블록을 건너뛰고 싶음 | 시작 시 원하는 블록 번호를 선택하면 됨 |
+| "완료"라고 했는데 퀴즈가 안 나옴 | 그 블록의 산출물이 아직 없다는 뜻. 튜터가 알려 준 Step을 하거나, 블록의 "막힐 때"에 적힌 대체 완료 조건을 확인 |
 
 ---
 

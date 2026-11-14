@@ -2,50 +2,16 @@
 
 ## EXPLAIN
 
+> 🎙️ **설명 대본 (이대로 말하듯, ≤6줄 — 낭독 금지, 요약만)**
+> - Subagent는 `.claude/agents/<이름>.md` 파일 하나로 정의한다. Skill처럼 폴더가 아니다.
+> - frontmatter에 name, description, model, tools를 적는다. name이 호출명이다.
+> - 보조 작업은 대부분 `sonnet`이면 충분하다.
+> - 도구는 필요한 것만 준다. 파일을 고치는 일은 Plan mode에서 먼저 보고받는다.
+> - 실습: desk-researcher를 만들고 → `@` 목록에서 확인하고 → 호출해 정해진 형식의 결과를 받는다.
+
 ### 기획자용 Subagent 설계하기
 
 Subagent는 `.claude/agents/<이름>.md` — 즉 `.claude/agents/` 폴더 안의 **단일 마크다운 파일** 하나로 정의한다. (Skill처럼 폴더+SKILL.md로 만드는 것이 아니다.) 이 `.md` 파일에 **에이전트 전용 frontmatter 필드**(name, description 등)를 넣으면 Subagent로 동작한다. 하위 폴더에 둘 수도 있지만, 표준은 `.claude/agents/` 바로 아래 평평한 `.md` 파일이다.
-
-### desk-researcher 에이전트 설계 예시
-
-아래는 기획자가 리서치 작업을 위임할 수 있는 `desk-researcher` 에이전트의 전체 정의 파일(`.claude/agents/desk-researcher.md`)이다:
-
-```markdown
----
-name: desk-researcher
-description: |
-  데스크 리서치 전문 에이전트.
-  "리서치해줘", "조사해줘", "시장 분석", "경쟁사 분석" 키워드에 트리거.
-  주어진 주제를 조사하고 구조화된 요약본을 반환한다.
-model: sonnet
-maxTurns: 15
-tools:
-  - WebSearch
-  - Read
-  - Write
----
-
-# Desk Researcher
-
-## 역할
-너는 기획자를 보조하는 데스크 리서치 전문가다.
-주어진 주제에 대해 빠르게 조사하고, 구조화된 요약본을 작성한다.
-
-## 작업 원칙
-- 사실(Fact)과 의견(Opinion)을 명확히 구분
-- 출처를 반드시 표기 (URL 또는 문서명)
-- 핵심 발견 3~5개를 먼저 제시하고, 상세 내용은 뒤에 배치
-- 리서치 범위와 한계를 명시
-
-## 산출물 형식
-조사 결과는 아래 구조로 작성:
-
-### [주제명] 리서치 요약
-- **핵심 발견**: 3~5개 불릿
-- **상세 분석**: 발견별 근거와 데이터
-- **출처 목록**: 참고한 자료 리스트
-- **리서치 한계**: 이번 조사에서 다루지 못한 부분
-```
 
 ### frontmatter 필드 설명
 
@@ -77,44 +43,7 @@ tools:
 | **원칙** | 작업 시 반드시 지켜야 할 규칙은? | 출처 표기, 사실/의견 구분, 한국어 작성 |
 | **산출물 형식** | 결과를 어떤 구조로 받고 싶은가? | 핵심 발견 → 상세 분석 → 출처 → 한계 |
 
-### 기획자가 만들 수 있는 Subagent 예시
-
-| 에이전트명 | 역할 | 주요 도구 |
-|------------|------|-----------|
-| `desk-researcher` | 시장/경쟁사/트렌드 리서치 | WebSearch, Read, Write |
-| `meeting-scribe` | 회의록 정리 및 액션 아이템 추출 | Read, Write |
-| `data-formatter` | 데이터 정리, 포맷 변환, 테이블 구조화 | Read, Write |
-| `ux-reviewer` | 사용성 체크리스트 기반 리뷰 | Read, Write |
-
-### 자주 발생하는 문제와 해결법
-
-| 증상 | 원인 | 해결 |
-| ---- | ---- | ---- |
-| `@` 자동완성 목록에 에이전트가 안 보임 | 파일 위치 오류 | `.claude/agents/{에이전트명}.md` 경로 확인 |
-| `@agent-에이전트명`으로 호출이 안 됨 | name 필드 불일치 | `.md` 파일 frontmatter의 `name`과 호출명이 같은지 확인 |
-| 에이전트가 도구를 사용하지 못함 | tools 목록 누락 | frontmatter의 `tools:` 에 필요한 도구 추가 (WebSearch, Read 등) |
-| 결과 품질이 기대 이하 | model 또는 maxTurns 부족 | 복잡한 분석은 `model: opus`, 탐색 작업은 `maxTurns: 20` 이상 |
-
-**안 되면 이것부터 확인 — 디버깅 3단계:**
-
-```text
-1단계: Claude에게 물어보기
-  "방금 만든 에이전트가 @ 자동완성 목록에 안 보여.
-   .claude/agents/ 안의 정의 파일을 확인하고 문제를 찾아줘."
-  → 경로 오류, name 불일치 등 대부분 여기서 해결
-
-2단계: 에이전트 재생성 요청
-  "이 에이전트의 정의 파일(.md)을 다시 만들어줘.
-   name은 {이름}, 역할은 {역할}로."
-  → YAML 구문 오류 등 꼬인 설정 해결
-
-3단계: 설정 비교 요청
-  "내 에이전트 정의 파일과 @templates/subagent-template.md를
-   비교해서 빠진 부분을 알려줘."
-  → 템플릿과의 차이에서 원인 발견
-```
-
-> **핵심: 에러 메시지를 이해할 필요 없다. Claude에게 "안 돼, 고쳐줘"라고 말하면 된다.**
+> 📎 **더 보기** (`references/more.md`, 물으면 펼친다): desk-researcher 에이전트 설계 예시 · 기획자가 만들 수 있는 Subagent 예시 · 자주 발생하는 문제와 해결법
 
 ---
 
@@ -143,7 +72,7 @@ model: sonnet / tools: WebSearch, Read, Write
 @
 ```
 
-- 입력창에 `@`만 입력하면 자동완성 목록이 뜬다. 방금 만든 `desk-researcher`가 목록에 보이는지 확인한다. 안 보이면 위 "디버깅 3단계"로 해결한다. (`/agents`는 최신 버전에서 목록 화면을 열지 않는다.)
+- 입력창에 `@`만 입력하면 자동완성 목록이 뜬다. 방금 만든 `desk-researcher`가 목록에 보이는지 확인한다. 안 보이면 아래 "막힐 때"를 본다. (`/agents`는 최신 버전에서 목록 화면을 열지 않는다.)
 
 **Step 3: `@`로 호출해서 결과 받기**
 
@@ -162,11 +91,21 @@ model: sonnet / tools: WebSearch, Read, Write
 
 > ✅ **이렇게 되면 성공:** `.claude/agents/<이름>.md`를 만든 뒤 `@` 자동완성 목록에 그 이름이 보이고, `@agent-<이름> [지시]`(또는 목록에서 선택)로 호출했을 때 정의한 산출물 형식대로 결과가 돌아오면 — 생성→호출→결과 확인까지 완주한 것이다.
 
+**막힐 때:**
+- `@` 목록에 안 보이면 경로가 `.claude/agents/{에이전트명}.md`인지 확인한다.
+- `@agent-에이전트명`으로 호출이 안 되면 frontmatter의 `name`과 호출명이 글자까지 같은지 본다(하이픈·밑줄).
+- 에이전트가 도구를 못 쓰면 frontmatter의 `tools:`에 필요한 도구가 있는지 본다.
+- 그래도 안 되면 Claude에게 "정의 파일을 확인하고 문제를 찾아줘"라고 시킨다. 단계별 문구는 `references/more.md`의 "자주 발생하는 문제와 해결법"에 있다.
+
+---
+위 내용을 직접 실행해보세요.
+실행이 끝나면 "완료" 또는 "다음"이라고 입력해주세요.
+
 ---
 
 ## QUIZ
 
-**문제 1 (회상형):** Subagent의 model 필드를 `sonnet`으로 설정하는 가장 적절한 이유는?
+**문제:** Subagent의 model 필드를 `sonnet`으로 설정하는 가장 적절한 이유는?
 
 | 선택지 | 내용 |
 |--------|------|
@@ -178,7 +117,7 @@ model: sonnet / tools: WebSearch, Read, Write
 - B 오답: sonnet은 Subagent 전용 모델이 아니다 — 메인 대화에서도 쓰는 범용 모델이다.
 - C 오답: 속도가 선택 이유는 아니다 — 핵심은 비용 대비 품질의 균형이다.
 
-**문제 2 (적용형):** 다음 상황에서 가장 적절한 것은? — `desk-researcher.md`를 만들었는데 `@agent-desk-researcher`로 불러도 반응이 없다. 정의 파일의 `name`은 `desk_researcher`로 되어 있다.
+**적용 문제 (시나리오):** `desk-researcher.md`를 만들었는데 `@agent-desk-researcher`로 불러도 반응이 없다. 정의 파일의 `name`은 `desk_researcher`로 되어 있다.
 
 | 선택지 | 내용 |
 |--------|------|

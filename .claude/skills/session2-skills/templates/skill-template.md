@@ -25,6 +25,6 @@ description: |
 
 ## 참조
 
-- @references/{참조파일1}.md — {설명}
-- @references/{참조파일2}.md — {설명}
-- @examples/{예시파일1}.md — {설명}
+- [{설명}](references/{참조파일1}.md)
+- [{설명}](references/{참조파일2}.md)
+- [{설명}](examples/{예시파일1}.md)

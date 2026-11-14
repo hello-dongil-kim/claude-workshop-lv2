@@ -2,6 +2,13 @@
 
 ## EXPLAIN
 
+> 🎙️ **설명 대본 (이대로 말하듯, ≤6줄 — 낭독 금지, 요약만)**
+> - Skill은 폴더 하나다. `SKILL.md`만 필수고 `references/`·`examples/`는 선택이다.
+> - SKILL.md는 frontmatter(name, description)와 본문(역할, 원칙, 참조)으로 나뉜다.
+> - description은 소개글이 아니라 트리거 조건이다. Claude는 이것을 보고 켤지 정한다.
+> - "도와줍니다"는 키워드가 아니다. 실제로 쓸 단어를 나열한다.
+> - 실습: 기존 SKILL.md 하나를 읽고 description이 키워드 나열인지 추상 설명인지 판정한다.
+
 ### Skill 폴더 구조
 
 하나의 Skill은 다음과 같은 폴더 구조를 가진다:
@@ -55,8 +62,8 @@ description: |
 - 결과 해석 시 편향(bias) 가능성을 항상 언급
 
 ## 참조
-- @references/interview-guide.md — 인터뷰 가이드
-- @references/usability-test-checklist.md — 사용성 테스트 체크리스트
+- [인터뷰 가이드](references/interview-guide.md)
+- [사용성 테스트 체크리스트](references/usability-test-checklist.md)
 ```
 
 ### description 필드 — "요약"이 아니라 "트리거 조건"
@@ -72,44 +79,7 @@ description은 Skill의 설명이 아니다. **Claude가 이 Skill을 언제 로
 | **좋은 예** | "인터뷰, 사용성 테스트, 설문, FGI, 리서치 설계 키워드 시 트리거" | 구체적 키워드 나열 → 매칭 정확도 상승 |
 | **좋은 예** | "PRD, 화면 설계, 정책 정의, 기능 명세, 사용자 스토리 키워드 시 트리거" | 기획 도메인의 구체적 작업 나열 |
 
-### 좋은 description 작성 공식
-
-```
-[구체적 키워드 나열] + 키워드 시 트리거.
-[Skill이 하는 일 한 줄 요약].
-```
-
-예시:
-```yaml
-description: |
-  워크숍, 퍼실리테이션, 아이데이션, 브레인스토밍, 디자인 스프린트 키워드 시 트리거.
-  워크숍과 협업 세션을 설계하고 퍼실리테이션 가이드를 제공한다.
-```
-
-### 참조 파일 연결 방법
-
-SKILL.md 본문에서 `@references/파일명.md` 또는 `@examples/파일명.md`로 연결한다:
-
-```markdown
-## 참조
-- @references/interview-guide.md — 심층 인터뷰 질문 구성 가이드
-- @examples/interview-script-sample.md — 실제 인터뷰 스크립트 예시
-```
-
-Claude는 이 참조 파일들을 함께 읽고, 더 전문적이고 일관된 산출물을 만든다.
-
-### 고급 frontmatter 필드 (참고)
-
-기본 `name`과 `description` 외에, 기획자에게 유용한 고급 필드가 있다:
-
-| 필드 | 역할 | 기획자 활용 예시 |
-|------|------|------------------|
-| `disable-model-invocation: true` | Claude가 자동 로딩하지 않음. `/명령어`로만 호출 | 배포, 보고서 전송 등 부작용 있는 작업 |
-| `paths` | 특정 파일 유형에서만 트리거 | `"**/*.md"` → 마크다운 작업 시에만 활성화 |
-| `allowed-tools` | 이 Skill 실행 중 승인 없이 쓸 도구 지정 (제한하려면 `disallowed-tools`) | `Read Grep Glob` → 자료 읽기는 묻지 않고 진행 |
-| `context: fork` | 별도 독립 공간에서 실행 (메인 대화와 분리) | 리서치 작업을 독립 컨텍스트에서 실행 |
-
-> 지금 전부 외울 필요 없다. 필요할 때 Claude에게 "이 Skill을 수동 호출 전용으로 바꿔줘"라고 말하면 된다.
+> 📎 **더 보기** (`references/more.md`, 물으면 펼친다): 좋은 description 작성 공식 · 참조 파일 연결 방법 · 고급 frontmatter 필드 (참고)
 
 ---
 
@@ -130,11 +100,19 @@ frontmatter의 name과 description을 분석해서 보여줘.
 
 > ✅ **이렇게 되면 성공:** 읽은 SKILL.md의 description이 "구체적 키워드 나열"인지 "추상적 설명"인지 판단하고, 추상적이라면 더 나은 키워드 버전을 한 줄로 제시할 수 있으면 성공.
 
+**막힐 때:**
+- 어떤 스킬을 읽을지 모르겠으면 `.claude/skills/session2-skills/SKILL.md`를 읽는다.
+- 판정이 어려우면 기준 하나만 본다: 내가 실제로 입력할 단어가 description에 들어 있는가.
+
+---
+위 내용을 직접 실행해보세요.
+실행이 끝나면 "완료" 또는 "다음"이라고 입력해주세요.
+
 ---
 
 ## QUIZ
 
-**문제 1 (회상형):** SKILL.md의 description 필드의 핵심 역할은?
+**문제:** SKILL.md의 description 필드의 핵심 역할은?
 
 | 선택지 | 내용 |
 |--------|------|
@@ -146,7 +124,7 @@ frontmatter의 name과 description을 분석해서 보여줘.
 - B 오답: 사용자 설명문처럼 쓰면("도와줍니다") 매칭할 키워드가 없어 트리거가 안 된다.
 - C 오답: 버전·작성자 기록 용도가 아니다 — description은 순수하게 트리거 판단용이다.
 
-**문제 2 (적용형):** 다음 상황에서 가장 적절한 것은? — 인터뷰 정리 Skill을 만들었는데, "인터뷰 정리해줘"라고 해도 자동으로 안 켜진다. description에는 "리서치를 도와줍니다"라고만 적혀 있다.
+**적용 문제 (시나리오):** 인터뷰 정리 Skill을 만들었는데, "인터뷰 정리해줘"라고 해도 자동으로 안 켜진다. description에는 "리서치를 도와줍니다"라고만 적혀 있다.
 
 | 선택지 | 내용 |
 |--------|------|

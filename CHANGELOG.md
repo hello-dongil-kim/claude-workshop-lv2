@@ -2,6 +2,17 @@
 
 이 워크샵의 주요 변경 이력. 형식은 [Keep a Changelog](https://keepachangelog.com/) 기반. 시리즈 공통 표준은 제작자 내부 문서 `workshop-series-standard`를 따른다.
 
+## [2026-11-14] — 형식 통일 (Lv.3·Lv.4와 같은 블록 구조)
+
+- 블록 15개: `🎙️ 설명 대본`, `막힐 때`, Phase A 종료 문구 추가. 퀴즈 표지를 `문제` / `적용 문제 (시나리오)`로 통일. 모든 블록 140줄 이하
+- 줄이면서 뺀 내용은 지우지 않고 세션별 `references/more.md`(더 보기)로 옮겼다. 튜터는 학습자가 물을 때만 펼친다. 워크숍 Block 1의 캡스톤 과제도 선택 과제로 여기에 있다
+- 스킬 5개: Phase B에 산출물 확인 0단계 추가 — 블록에서 만들기로 한 것이 없으면 퀴즈를 미루고 해당 Step으로 돌려보낸다. 블록별 확인 대상 표, "마친 뒤" 안내 추가
+- README: 필수 구간(S1·S2)과 선택 구간(S3·S4·WS) 표시, 다음 편(Lv.3) 안내
+- `scripts/check_blocks.py` 추가 (블록 구조 검사)
+- 플러그인 목록 명령 정정: 터미널은 `/plugin` → Installed 탭, VS Code는 `/plugins` (WS Block 0·1)
+- SKILL.md의 참조 파일 연결을 `@references/…`에서 마크다운 링크로 정정 (S2 Block 1·2, skill-template)
+- 공식 문서 재확인 6건 반영: `<important if>` 예시를 `.claude/rules/` + `paths:` 조건부 규칙으로 교체(S1 Block 2), skill-creator는 Customize > Skills에서 켜는 Anthropic 제공 스킬(S2 Block 2), `/simplify`는 변경된 코드 전용(S2 Block 0), 커넥터 메뉴는 Customize → Connectors이고 자동 연동은 claude.ai 구독 로그인일 때만(S3 Block 2), 지원 IDE 표기와 새 세션 여는 법(README, S1 Block 1)
+
 ## [2026-11-14] — 공식 문서 대조 반영
 
 ### Fixed (수정)
