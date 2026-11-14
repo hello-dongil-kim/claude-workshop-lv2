@@ -57,9 +57,9 @@
 
 > **핵심:** 아래 예시는 참고용이다. 실제로는 Claude에게 원하는 자동화를 자연어로 설명하면 settings.json에 자동 추가해준다.
 
-### 파일 생성 알림
+### 파일 생성 기록
 
-파일을 만들 때마다 터미널에 확인 메시지 출력:
+파일을 만들 때마다 `./change-log.txt`에 시간 한 줄 추가 (명령 Hook의 `echo` 출력은 화면에 보이지 않는다. 화면에 띄우려면 JSON `systemMessage`를 반환해야 한다):
 
 ```json
 {
@@ -70,7 +70,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo '[Hook] 파일이 생성되었습니다'"
+            "command": "date >> ./change-log.txt"
           }
         ]
       }

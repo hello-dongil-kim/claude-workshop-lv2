@@ -16,6 +16,6 @@
 - [ ] S3 Block 2: MCP + Hook 실습
 - [ ] S4 Block 0: Subagent 개념 + Cowork 탭 백그라운드 실행
 - [ ] S4 Block 1: Subagent 설계
-- [ ] S4 Block 2: Agent Teams + /batch 병렬 실행
+- [ ] S4 Block 2: Agent Teams + 서브에이전트 병렬 실행
 - [ ] WS Block 0: Plugin 개념 + 탐색
 - [ ] WS Block 1: 플러그인 체험 + 나만의 Skill

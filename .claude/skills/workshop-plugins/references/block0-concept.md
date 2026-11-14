@@ -15,7 +15,7 @@
 
 이것들을 **하나의 패키지**로 묶어서 설치/공유할 수 있다면? 그것이 바로 **Plugin**이다.
 
-**Plugin = Skills + Commands + Subagents를 하나의 패키지로 묶어 설치/공유하는 단위**
+**Plugin = Skills + Commands + Subagents + Hooks + MCP 서버를 하나의 패키지로 묶어 설치/공유하는 단위**
 
 ### 비유: 앱스토어
 
@@ -23,7 +23,7 @@
 |------|------|
 | 앱스토어에서 앱 검색 | Marketplace에서 플러그인 검색 |
 | 앱 설치 (한 번 탭) | `/plugin install` (한 번 실행) |
-| 앱 안에 여러 기능이 묶여 있음 | 플러그인 안에 Skills + Commands + Subagents가 묶여 있음 |
+| 앱 안에 여러 기능이 묶여 있음 | 플러그인 안에 Skills + Commands + Subagents + Hooks + MCP 서버가 묶여 있음 |
 | 앱 업데이트 | 플러그인 버전 업데이트 |
 | 앱 삭제 | 플러그인 제거 |
 
@@ -41,7 +41,7 @@
 
 **문제 3: 버전 관리**
 - Skill을 개선했는데, 팀원 중 절반은 구버전을 쓰고 있다
-- Plugin은 Git 저장소 기반이라 `git pull` 한 번이면 전원 최신 버전으로 동기화
+- Plugin은 마켓플레이스에서 갱신한다. `/plugin` → Marketplaces 탭에서 Update marketplace를 누르거나 자동 업데이트를 켜 두면 최신 버전으로 맞춰진다
 
 ### Plugin의 구조
 
@@ -76,10 +76,10 @@ marketplace-repo/                # GitHub 저장소 (마켓플레이스)
 |--------|------|
 | `/plugins` | 현재 설치된 플러그인 목록 확인 |
 | `/plugin marketplace add {URL}` | 마켓플레이스 저장소 추가 |
-| `/plugin install {이름}` | 플러그인 설치 |
+| `/plugin install {이름}@{마켓플레이스}` | 플러그인 설치 |
 | `/plugin uninstall {이름}` | 플러그인 제거 |
 
-설치하면 해당 Plugin 안의 모든 Skills, Commands, Subagents가 한 번에 사용 가능해진다.
+설치하면 해당 Plugin 안의 모든 Skills, Commands, Subagents, Hooks, MCP 서버가 한 번에 사용 가능해진다.
 
 > **⚠️ 안전 베이스라인:** 플러그인은 다른 사람의 Skills·Commands·Subagent를 한꺼번에 들여오는 것이다. **신뢰할 수 있는 마켓플레이스(출처가 분명한 GitHub 저장소)만 추가·설치**하고, 설치 후 어떤 스킬·명령이 들어왔는지 `/plugins`로 한 번 확인하는 습관을 들이자.
 
@@ -131,9 +131,9 @@ Plugin을 설치하면 스킬명 앞에 **플러그인 이름이 네임스페이
 |--------|------|
 | A | 여러 프로젝트에서 같은 CLAUDE.md를 공유할 수 있게 한다 |
 | B | 외부 API를 연결해준다 |
-| C | Skills/Commands/Subagents를 패키지로 묶어 설치/공유/버전 관리를 통합한다 |
+| C | Skills/Commands/Subagents 등 확장 기능을 패키지로 묶어 설치/공유/버전 관리를 통합한다 |
 
-**정답:** C — Plugin은 여러 확장 기능(Skills, Commands, Subagents)을 하나의 패키지로 묶어서, 한 번의 설치로 전체 워크플로우를 배포하고, 네임스페이스로 충돌을 방지하며, Git 기반 버전 관리를 가능하게 한다. CLAUDE.md 공유는 Git 커밋으로, 외부 API 연결은 MCP의 역할이다.
+**정답:** C — Plugin은 여러 확장 기능(Skills, Commands, Subagents, Hooks, MCP 서버)을 하나의 패키지로 묶어서, 한 번의 설치로 전체 워크플로우를 배포하고, 네임스페이스로 충돌을 방지하며, Git 기반 버전 관리를 가능하게 한다. CLAUDE.md 공유는 Git 커밋으로, 외부 API 연결은 MCP의 역할이다.
 - A 오답: CLAUDE.md 공유는 Git 커밋으로 해결한다 — Plugin의 핵심 목적이 아니다.
 - B 오답: 외부 API 연결은 MCP의 역할이다 — Plugin은 확장 기능 패키징·배포 도구다.
 

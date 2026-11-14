@@ -15,7 +15,7 @@ description: |
 
 | 용어 | 설명 |
 |------|------|
-| **Plugin** | Skills + Commands + Subagents를 하나의 패키지로 묶어 설치/공유하는 단위 |
+| **Plugin** | Skills + Commands + Subagents + Hooks + MCP 서버를 하나의 패키지로 묶어 설치/공유하는 단위 |
 | **Marketplace** | 플러그인을 검색/설치할 수 있는 저장소 (GitHub 레포 등) |
 | **네임스페이스** | `플러그인명:스킬명` 형식으로 충돌을 방지하는 명명 규칙 |
 

@@ -106,7 +106,7 @@ Claude는 이 참조 파일들을 함께 읽고, 더 전문적이고 일관된 �
 |------|------|------------------|
 | `disable-model-invocation: true` | Claude가 자동 로딩하지 않음. `/명령어`로만 호출 | 배포, 보고서 전송 등 부작용 있는 작업 |
 | `paths` | 특정 파일 유형에서만 트리거 | `"**/*.md"` → 마크다운 작업 시에만 활성화 |
-| `allowed-tools` | Skill 활성화 시 사용 가능한 도구 제한 | `Read Grep Glob` → 읽기 전용 리서치 모드 |
+| `allowed-tools` | 이 Skill 실행 중 승인 없이 쓸 도구 지정 (제한하려면 `disallowed-tools`) | `Read Grep Glob` → 자료 읽기는 묻지 않고 진행 |
 | `context: fork` | 별도 독립 공간에서 실행 (메인 대화와 분리) | 리서치 작업을 독립 컨텍스트에서 실행 |
 
 > 지금 전부 외울 필요 없다. 필요할 때 Claude에게 "이 Skill을 수동 호출 전용으로 바꿔줘"라고 말하면 된다.

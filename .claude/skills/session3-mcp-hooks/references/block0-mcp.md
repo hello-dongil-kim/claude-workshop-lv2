@@ -101,7 +101,7 @@ claude mcp add --transport http --scope project notion https://mcp.notion.com/mc
 
 > **팁:** 팀에서 같은 MCP 서버를 쓰려면 `--scope project`로 추가하면 `.mcp.json` 파일이 생성되어 팀원 전원이 자동으로 사용할 수 있다.
 
-> **참고:** Session 1에서 배운 것처럼, settings.json은 팀 공유용(Git 커밋)이고, settings.local.json은 개인 전용(Git 무시)이다. MCP 서버나 Hook 설정 중 팀 전체가 쓸 것은 settings.json에, 나만 쓸 것은 settings.local.json에 넣으면 된다.
+> **참고:** Session 1에서 배운 것처럼, settings.json은 팀 공유용(Git 커밋)이고, settings.local.json은 개인 전용(Git 무시)이다. Hook 설정 중 팀 전체가 쓸 것은 settings.json에, 나만 쓸 것은 settings.local.json에 넣으면 된다. MCP 서버는 settings.json이 아니라 위 표대로 `.mcp.json`(팀 공유) 또는 `~/.claude.json`(개인)에 들어간다.
 
 ---
 

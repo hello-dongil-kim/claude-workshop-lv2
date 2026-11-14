@@ -2,6 +2,29 @@
 
 이 워크샵의 주요 변경 이력. 형식은 [Keep a Changelog](https://keepachangelog.com/) 기반. 시리즈 공통 표준은 제작자 내부 문서 `workshop-series-standard`를 따른다.
 
+## [2026-11-14] — 공식 문서 대조 반영
+
+### Fixed (수정)
+
+- 권한 모드 이름: Ask permissions → Manual, Auto accept edits → Edit automatically(데스크톱 앱: Accept edits), Auto 모드 추가. "4단계" → "5가지" (S1 Block 0·1, README)
+- `/recap`은 현재 세션 한 줄 요약(이전 대화 이어가기는 `/resume`), `/cost` → `/usage`(별칭 `/cost`) (S1 Block 0·2)
+- MCP 서버 위치: settings.json이 아니라 `.mcp.json`(팀 공유)·`~/.claude.json`(개인). settings.json = 권한 + Hook + 플러그인 설정 (S1 Block 2·3, S3 Block 0)
+- CLAUDE.md 여러 개는 덮어쓰지 않고 모두 합쳐 로드됨(관리 정책 → 사용자 → 프로젝트 → local 순). "강제력 순위" 표를 로드 순서 표로 정정 (S1 Block 3)
+- commands/는 레거시(계속 동작). 새로 만들 땐 skills/ + `disable-model-invocation: true` (S1 Block 3, S2 Block 0)
+- `/batch`는 git 저장소 코드 대량 변경용. 문서·CSV 병렬 처리는 서브에이전트 병렬 실행으로 교체 (S2 Block 0, S4 Block 2 본문·퀴즈 2, README·progress.md 체크리스트)
+- `allowed-tools`는 도구 제한이 아니라 사전 승인 (S2 Block 1)
+- Hook: 핸들러 유형(셸 명령 외 HTTP·프롬프트형 등), 이벤트 수(30개 가까이), 명령 Hook 출력은 화면에 안 보임 → 실습을 `./change-log.txt` 기록으로 교체 (S3 Block 1·2, hook-template)
+- `/agents`는 최신 버전에서 관리 화면을 열지 않음 → 에이전트 생성은 Claude에게 요청, 확인은 `@` 자동완성 목록 (S4 Block 0·1 본문·성공 기준)
+- 에이전트 호출 형식: `@` 입력 후 목록에서 선택, 직접 입력은 `@agent-이름` (S4 Block 0·1 본문·퀴즈 2, subagent-template)
+- Explore 내장 에이전트 모델: Haiku → 메인 대화 모델을 따름 (S4 Block 0)
+- Agent Teams 켜는 법(`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` + 자연어로 팀원 띄우기, 리드는 메인 세션). 기존 예시는 서브에이전트 위임임을 명시 (S4 Block 2)
+- Plugin 구성에 Hooks·MCP 서버 추가, 설치 형식 `/plugin install {이름}@{마켓플레이스}`, 갱신은 `git pull`이 아니라 마켓플레이스 업데이트 (WS Block 0·1 본문·퀴즈)
+- 플랜 이름: Teams → Team, Ultra 추가 (README)
+
+### Changed (변경)
+
+- README 시리즈 위치 표기를 로드맵 기준(Lv.1~Lv.4 + 선택 분기)으로 추가
+
 ## [2026-06-14] — 9+ 품질 개선
 
 ### Added (추가)

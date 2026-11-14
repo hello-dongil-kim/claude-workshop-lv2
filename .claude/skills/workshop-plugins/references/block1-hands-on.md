@@ -146,7 +146,7 @@ Step 2에서 만든 Skill 1개를 **플러그인 1개로 묶어 로컬에 설치
 @templates/plugin-template.md 를 참고해서:
 1. {plugin-name}/ 폴더를 만들고, .claude-plugin/plugin.json (name, description, version) 생성
 2. 그 안 skills/ 아래로 내 SKILL.md를 옮겨 배치
-3. 이 폴더를 로컬 마켓플레이스로 추가하고 플러그인을 설치하는 명령을 알려줘 (/plugin marketplace add {경로}, /plugin install {이름})
+3. 이 폴더를 로컬 마켓플레이스로 추가하고 플러그인을 설치하는 명령을 알려줘 (/plugin marketplace add {경로}, /plugin install {이름}@{마켓플레이스})
 ```
 
 - Claude가 만든 폴더 구조를 확인한다: `plugin.json`은 `.claude-plugin/` **안**에, `skills/`는 플러그인 **루트**에 있어야 한다.
@@ -196,6 +196,6 @@ Session 1~4에서 배운 모든 것을 종합하여, 자신의 실제 업무에 
 | B | 세 가지를 하나의 Plugin으로 묶어 마켓플레이스에 올리고, 팀원은 `/plugin install` 한 번으로 설치한다 |
 | C | 한 명의 `.claude/` 폴더 전체를 압축해 나눠준다 |
 
-**정답:** B — 여러 확장 기능을 한 번에 배포·버전 관리하는 것이 Plugin의 핵심 용도다. 설치는 한 번, 개선판은 `git pull`로 전원 동기화된다.
+**정답:** B — 여러 확장 기능을 한 번에 배포·버전 관리하는 것이 Plugin의 핵심 용도다. 설치는 한 번, 개선판은 마켓플레이스 업데이트(`/plugin` → Marketplaces 탭, 또는 자동 업데이트)로 전원 동기화된다.
 - A 오답: 수동 복사는 빠뜨림·버전 어긋남이 생기고, 개선판 동기화가 어렵다.
 - C 오답: 폴더 통째 공유는 불필요한 개인 설정까지 섞이고 네임스페이스·버전 관리가 안 된다.

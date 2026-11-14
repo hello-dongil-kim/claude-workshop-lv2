@@ -4,6 +4,7 @@
 > **전제:** Claude Code 설치 완료 + 기본 대화 경험 (프롬프트 입력 → 결과 확인 수준)
 > **총 소요:** 약 2시간 51분 (세션 4개 + 워크숍 1개)
 > **핵심 메타포:** Claude Code = "나만의 팀을 조직하는 것"
+> **시리즈 위치:** [로드맵](https://github.com/hello-dongil-kim/claude-workshop) · Lv.1(앱 기초) → **Lv.2(Claude Code 확장) ← 이 워크샵** → Lv.3(업무 자동화) → Lv.4(팀으로 넘기기) · 선택 분기: Obsidian(두 번째 뇌 I) → Knowledge(두 번째 뇌 II)
 
 ---
 
@@ -94,7 +95,7 @@
 | 항목 | 요구사항 |
 | ---- | -------- |
 | Claude Code | 설치 완료 (IDE 확장, 데스크톱 앱, 웹 앱, CLI 중 하나) |
-| 계정 | Claude Pro, Max, Teams, Enterprise 중 하나 |
+| 계정 | Claude Pro, Max, Ultra, Team, Enterprise 중 하나 |
 | OS | macOS 13.0+ / Windows 10 (1809)+ |
 | IDE | VS Code (권장), Cursor, Google Antigravity 등 VS Code 기반 IDE. 또는 데스크톱 앱/웹 앱(claude.ai/code) |
 | 인터넷 | 필요 |
@@ -255,7 +256,7 @@ claude-workshop-lv2/
 [ ] S3 Block 2: MCP + Hook 실습
 [ ] S4 Block 0: Subagent 개념 + Cowork 탭 백그라운드 실행
 [ ] S4 Block 1: Subagent 설계
-[ ] S4 Block 2: Agent Teams + /batch 병렬 실행
+[ ] S4 Block 2: Agent Teams + 서브에이전트 병렬 실행
 [ ] WS Block 0: Plugin 개념 + 탐색
 [ ] WS Block 1: 플러그인 체험 + 나만의 Skill
 ```
@@ -273,10 +274,10 @@ Claude Code를 처음 시작하는 분을 위한 순서:
 - [ ] **3단계**: `/init` 입력하여 CLAUDE.md 자동 생성
 - [ ] **4단계**: CLAUDE.md에 본인의 역할, 선호 형식, 작업 맥락 추가
 - [ ] **5단계**: Plan mode로 전환 후 첫 작업 탐색
-- [ ] **6단계**: Ask permissions 모드로 전환 후 간단한 작업 실행
+- [ ] **6단계**: Manual 모드로 전환 후 간단한 작업 실행
 - [ ] **7단계**: 사내 도구(위키·이슈 트래커 등) 연동 (Session 3에서 상세히 다룸)
 - [ ] **8단계**: 반복 작업이 생기면 Skills로 자동화 (Session 2에서 상세히 다룸)
-- [ ] **9단계**: 작업 위임이 필요하면 Subagent / `/batch` / Cowork 탭 활용 (Session 4에서 상세히 다룸)
+- [ ] **9단계**: 작업 위임이 필요하면 Subagent / 서브에이전트 병렬 실행 / Cowork 탭 활용 (Session 4에서 상세히 다룸)
 
 ---
 

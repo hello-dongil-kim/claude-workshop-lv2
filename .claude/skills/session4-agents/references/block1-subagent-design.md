@@ -51,7 +51,7 @@ tools:
 
 | 필드 | 값 | 설명 |
 |------|-----|------|
-| `name` | `desk-researcher` | 에이전트 호출명. `@desk-researcher`로 호출 |
+| `name` | `desk-researcher` | 에이전트 호출명. `@` 입력 후 목록에서 선택 (직접 입력은 `@agent-desk-researcher`) |
 | `description` | 트리거 키워드 포함 | 언제 이 에이전트가 활성화되는지 기술 |
 | `model` | `sonnet` | 사용할 모델. 보조 작업은 sonnet으로 비용 절약 |
 | `maxTurns` | `15` | 에이전트가 자율적으로 수행할 수 있는 최대 턴 수 |
@@ -90,8 +90,8 @@ tools:
 
 | 증상 | 원인 | 해결 |
 | ---- | ---- | ---- |
-| `/agents`에 에이전트가 안 보임 | 파일 위치 오류 | `.claude/agents/{에이전트명}.md` 경로 확인 |
-| `@에이전트명`으로 호출이 안 됨 | name 필드 불일치 | `.md` 파일 frontmatter의 `name`과 호출명이 같은지 확인 |
+| `@` 자동완성 목록에 에이전트가 안 보임 | 파일 위치 오류 | `.claude/agents/{에이전트명}.md` 경로 확인 |
+| `@agent-에이전트명`으로 호출이 안 됨 | name 필드 불일치 | `.md` 파일 frontmatter의 `name`과 호출명이 같은지 확인 |
 | 에이전트가 도구를 사용하지 못함 | tools 목록 누락 | frontmatter의 `tools:` 에 필요한 도구 추가 (WebSearch, Read 등) |
 | 결과 품질이 기대 이하 | model 또는 maxTurns 부족 | 복잡한 분석은 `model: opus`, 탐색 작업은 `maxTurns: 20` 이상 |
 
@@ -99,7 +99,7 @@ tools:
 
 ```text
 1단계: Claude에게 물어보기
-  "방금 만든 에이전트가 /agents에 안 보여.
+  "방금 만든 에이전트가 @ 자동완성 목록에 안 보여.
    .claude/agents/ 안의 정의 파일을 확인하고 문제를 찾아줘."
   → 경로 오류, name 불일치 등 대부분 여기서 해결
 
@@ -140,16 +140,18 @@ model: sonnet / tools: WebSearch, Read, Write
 **Step 2: 목록에 떴는지 확인**
 
 ```text
-/agents
+@
 ```
 
-- 방금 만든 `desk-researcher`가 목록에 보이는지 확인한다. 안 보이면 위 "디버깅 3단계"로 해결한다.
+- 입력창에 `@`만 입력하면 자동완성 목록이 뜬다. 방금 만든 `desk-researcher`가 목록에 보이는지 확인한다. 안 보이면 위 "디버깅 3단계"로 해결한다. (`/agents`는 최신 버전에서 목록 화면을 열지 않는다.)
 
 **Step 3: `@`로 호출해서 결과 받기**
 
 ```text
-@desk-researcher 국내 AI 노트 앱 시장 동향을 조사해서 요약해줘
+@agent-desk-researcher 국내 AI 노트 앱 시장 동향을 조사해서 요약해줘
 ```
+
+- `@` 입력 후 목록에서 `desk-researcher`를 골라도 된다. 이때는 `@"desk-researcher (agent)"` 형태로 들어간다.
 
 - 에이전트가 **별도 컨텍스트**에서 조사하고, 메인 대화에는 정해진 형식(핵심 발견 → 상세 → 출처 → 한계)의 요약본만 돌아오는지 확인한다.
 - 결과가 기대와 다르면: "역할 설명을 이렇게 바꿔줘", "tools에 WebSearch도 추가해줘" 등으로 정의 파일을 수정하고 다시 호출한다.
@@ -158,7 +160,7 @@ model: sonnet / tools: WebSearch, Read, Write
 
 - 위 1~3단계를 **본인 업무에 맞는 에이전트**(예: `meeting-scribe`, `competitor-scout`)로 한 번 더 반복한다.
 
-> ✅ **이렇게 되면 성공:** `.claude/agents/<이름>.md`를 만든 뒤 `/agents` 목록에 그 이름이 보이고, `@<이름> [지시]`로 호출했을 때 정의한 산출물 형식대로 결과가 돌아오면 — 생성→호출→결과 확인까지 완주한 것이다.
+> ✅ **이렇게 되면 성공:** `.claude/agents/<이름>.md`를 만든 뒤 `@` 자동완성 목록에 그 이름이 보이고, `@agent-<이름> [지시]`(또는 목록에서 선택)로 호출했을 때 정의한 산출물 형식대로 결과가 돌아오면 — 생성→호출→결과 확인까지 완주한 것이다.
 
 ---
 
@@ -176,7 +178,7 @@ model: sonnet / tools: WebSearch, Read, Write
 - B 오답: sonnet은 Subagent 전용 모델이 아니다 — 메인 대화에서도 쓰는 범용 모델이다.
 - C 오답: 속도가 선택 이유는 아니다 — 핵심은 비용 대비 품질의 균형이다.
 
-**문제 2 (적용형):** 다음 상황에서 가장 적절한 것은? — `desk-researcher.md`를 만들었는데 `@desk-researcher`로 불러도 반응이 없다. 정의 파일의 `name`은 `desk_researcher`로 되어 있다.
+**문제 2 (적용형):** 다음 상황에서 가장 적절한 것은? — `desk-researcher.md`를 만들었는데 `@agent-desk-researcher`로 불러도 반응이 없다. 정의 파일의 `name`은 `desk_researcher`로 되어 있다.
 
 | 선택지 | 내용 |
 |--------|------|
@@ -184,6 +186,6 @@ model: sonnet / tools: WebSearch, Read, Write
 | B | frontmatter의 `name`을 호출명과 똑같이(`desk-researcher`) 맞춘다 |
 | C | maxTurns를 더 크게 늘린다 |
 
-**정답:** B — `@`로 부르는 이름과 frontmatter의 `name`이 정확히 일치해야 호출된다(언더스코어/하이픈 불일치가 흔한 원인). 이름을 맞추면 해결된다.
+**정답:** B — `@agent-` 뒤에 쓰는 이름과 frontmatter의 `name`이 정확히 일치해야 호출된다(언더스코어/하이픈 불일치가 흔한 원인). 이름을 맞추면 해결된다.
 - A 오답: model은 품질·비용에 영향을 줄 뿐, 호출 여부와 무관하다.
 - C 오답: maxTurns는 작업 분량 한도일 뿐, 이름 불일치로 안 불리는 문제와 무관하다.

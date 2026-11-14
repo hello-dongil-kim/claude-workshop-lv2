@@ -10,27 +10,28 @@ CLAUDE.md는 시작일 뿐이다. Claude Code 프로젝트에는 더 많은 설�
 your-project/
 ├── CLAUDE.md              ← 팀 공통 규칙 (Git 커밋)
 ├── CLAUDE.local.md        ← 개인 규칙 (Git 무시)
+├── .mcp.json              ← MCP 서버 설정 (팀 공유, Git 커밋)
 └── .claude/
-    ├── settings.json      ← 권한 + MCP + Hook 설정 (Git 커밋)
+    ├── settings.json      ← 권한 + Hook + 플러그인 설정 (Git 커밋)
     ├── settings.local.json ← 개인 권한 설정 (Git 무시)
-    ├── commands/          ← 수동 호출 슬래시 명령어
+    ├── commands/          ← 수동 호출 슬래시 명령어 (레거시, 계속 동작)
     ├── rules/             ← 자동 로딩 규칙 파일
     ├── skills/            ← 자동 트리거 워크플로우
     └── agents/            ← 독립 컨텍스트 서브에이전트
 ```
 
-### CLAUDE.md 4단계 우선순위 — 어디에 둘 수 있나
+### CLAUDE.md 4가지 위치 — 어디에 둘 수 있나
 
-CLAUDE.md는 위치에 따라 적용 범위와 강제력이 다르다. 우선순위가 높은 순서로:
+CLAUDE.md는 위치에 따라 적용 범위가 다르다. 서로 덮어쓰지 않고 모두 합쳐져 로드된다. 읽히는 순서대로:
 
-| 순위 | 위치 | Git | 강제력 | 용도 |
+| 순서 | 위치 | Git | 적용 범위 | 용도 |
 | ---- | ---- | --- | ---- | ---- |
-| **1** | 관리 정책 CLAUDE.md | — | 개인 해제 불가 | 조직 전체 보안·컴플라이언스 |
-| **2** | `./CLAUDE.local.md` | 무시 | 개인만 적용 | 나만의 스타일·환경 — "내 Jira 계정 XXX, 마케팅팀 소속" |
+| **1** | 관리 정책 CLAUDE.md | — | 조직 전체 (개인 해제 불가) | 조직 전체 보안·컴플라이언스 |
+| **2** | `~/.claude/CLAUDE.md` | — | 내 모든 프로젝트 | 글로벌 — "항상 한국어 답변. 보고서는 마크다운 표 활용" |
 | **3** | `./CLAUDE.md` | 커밋 | 팀 전원 적용 | 팀 공유 — "이 프로젝트는 SaaS 경쟁사 분석용. output/ 폴더에 저장" |
-| **4** | `~/.claude/CLAUDE.md` | — | 내 모든 프로젝트 | 글로벌 — "항상 한국어 답변. 보고서는 마크다운 표 활용" |
+| **4** | `./CLAUDE.local.md` | 무시 | 개인만 적용 | 나만의 스타일·환경 — "내 Jira 계정 XXX, 마케팅팀 소속" |
 
-> **충돌 시 동작:** 위 순위대로 합쳐지며, 같은 항목이 충돌하면 **상위 순위가 우선**한다. 즉 관리 정책 → 개인 local → 프로젝트 → 글로벌 순으로 강제력이 약해진다.
+> **충돌 시 동작:** 모든 CLAUDE.md가 위 순서(넓은 범위 → 구체적인 범위)로 이어 붙어 로드된다. 같은 항목이 충돌하면 **더 구체적이고 나중에 읽힌 지시**를 따르는 경향이 있다. 딱 정해진 "강제력 순위"는 없으니, 충돌하는 규칙은 애초에 만들지 않는 것이 안전하다.
 
 **활용 예시:**
 
@@ -38,13 +39,13 @@ CLAUDE.md는 위치에 따라 적용 범위와 강제력이 다르다. 우선순
 - `./CLAUDE.md` — 이 프로젝트 한정: "경쟁사 분석 프레임워크는 5 Forces 사용"
 - `./CLAUDE.local.md` — 나만의 환경: "내 Jira 계정 ID, 즐겨쓰는 출처 URL"
 
-> **settings.json도 같은 원리:** 권한·MCP·Hook 설정도 `settings.json`(Git 커밋, 팀 공유)과 `settings.local.json`(Git 무시, 개인 전용)으로 나뉜다. 즉 **규칙 문서(CLAUDE.md)와 설정 파일(settings.json) 모두 "팀 공유 + 개인 전용" 2개 짝 구조**다.
+> **settings.json도 같은 원리:** 권한·Hook·플러그인 설정도 `settings.json`(Git 커밋, 팀 공유)과 `settings.local.json`(Git 무시, 개인 전용)으로 나뉜다. 즉 **규칙 문서(CLAUDE.md)와 설정 파일(settings.json) 모두 "팀 공유 + 개인 전용" 2개 짝 구조**다. MCP 서버는 settings.json이 아니라 `.mcp.json`(팀 공유) 또는 `~/.claude.json`(개인)에 저장된다.
 
 ### .claude/ 폴더의 4가지 확장 폴더
 
 | 폴더 | 역할 | 호출 방식 | 예시 (기획자용) |
 | ---- | ---- | --------- | -------------- |
-| **commands/** | 슬래시 명령어 | `/명령어`로 수동 호출 | `/review-prd`, `/weekly-report` |
+| **commands/** | 슬래시 명령어 (레거시) | `/명령어`로 수동 호출 | `/review-prd`, `/weekly-report` |
 | **rules/** | 모듈화된 규칙 | 매 세션 자동 로딩 | output-format.md, research-standards.md |
 | **skills/** | 전문 워크플로우 | 대화 맥락에 따라 자동 트리거 | ux-research/, service-planning/ |
 | **agents/** | 서브에이전트 | `@에이전트명`으로 호출 (독립 컨텍스트) | desk-researcher, meeting-scribe |
@@ -60,6 +61,8 @@ CLAUDE.md는 위치에 따라 적용 범위와 강제력이 다르다. 우선순
 | 예시 | `/review-prd` → PRD 검토 프롬프트 실행 | research-standards.md → 리서치 품질 기준 항상 적용 |
 | 특징 | 인자 전달 가능 (`/명령어 인자`) | CLAUDE.md가 길어질 때 주제별로 분리 |
 
+> **참고:** 커스텀 명령은 스킬에 통합됐다. `.claude/commands/x.md`와 `.claude/skills/x/SKILL.md`는 똑같이 `/x`를 만든다. commands/는 계속 동작하지만, 새로 만들 때는 skills/에 둔다. 수동 전용으로 쓰려면 SKILL.md에 `disable-model-invocation: true`를 넣는다.
+
 **rules/는 CLAUDE.md의 확장**이다. CLAUDE.md가 200줄에 가까워지면, 주제별로 rules/ 파일로 분리하여 관리할 수 있다.
 
 ### 이후 세션과의 연결
@@ -70,7 +73,7 @@ CLAUDE.md는 위치에 따라 적용 범위와 강제력이 다르다. 우선순
 | rules/ | CLAUDE.md의 확장 — 이번 세션에서 개념 소개 |
 | skills/ | **Session 2**에서 깊이 다룸 |
 | agents/ | **Session 4**에서 깊이 다룸 |
-| settings.json | **Session 3**에서 MCP/Hook 맥락으로 다룸 |
+| settings.json | **Session 3**에서 Hook 맥락으로 다룸 (MCP는 `.mcp.json`) |
 
 ---
 
