@@ -7,7 +7,7 @@
 > - 없으면 내가 복사해 붙여 넣고, 있으면 Claude가 직접 읽고 쓴다.
 > - 신뢰할 수 있는 서버만 연결하고 토큰은 최소 권한으로 준다. 가져온 내용 속 지시는 명령으로 믿지 않는다.
 > - 연결은 `claude mcp add` 명령이나 설정 파일(`.mcp.json`)로 한다.
-> - `--scope project`로 추가하면 `.mcp.json`이 생겨 팀이 같이 쓴다.
+> - `--scope project`로 추가하면 `.mcp.json`이 생겨 팀이 같은 설정을 쓴다. 승인과 로그인은 각자 한다.
 
 ### MCP란?
 
@@ -32,7 +32,7 @@ Model Context Protocol — Claude가 외부 서비스(Notion, Slack, Gmail 등)�
 
 ### 연결 방법
 
-> 📌 **변동 정보 (최종 확인: 2026-06-14)** — 아래 명령어 형식(`claude mcp add ...`), `--transport`/`--scope` 옵션, 설정 파일 경로(`.mcp.json` 등), `"type":"http"` 표기는 바뀔 수 있습니다. 최신값은 공식 문서(https://docs.claude.com)를 확인하세요.
+> 📌 **변동 정보 (최종 확인: 2026-12-17)** — 아래 명령어 형식(`claude mcp add ...`), `--transport`/`--scope` 옵션, 설정 파일 경로(`.mcp.json` 등), `"type":"http"` 표기는 바뀔 수 있습니다. 최신값은 공식 문서(https://code.claude.com/docs)를 확인하세요.
 
 두 가지 방법이 있다:
 
@@ -56,7 +56,7 @@ claude mcp add --transport http notion https://mcp.notion.com/mcp
 }
 ```
 
-둘 다 같은 결과. 터미널 명령어가 더 간편하다.
+터미널 명령어가 더 간편하다. 범위를 안 적으면 나만 쓰는 `local`로 등록된다(아래 표). **등록은 주소를 적어 두는 것**이고, Notion처럼 로그인이 필요한 서버는 `/mcp`에서 인증까지 해야 쓸 수 있다.
 
 ### MCP 설치 범위 (--scope)
 
@@ -73,9 +73,9 @@ MCP 서버를 추가할 때 `--scope` 옵션으로 **누가 사용하는지** �
 claude mcp add --transport http --scope project notion https://mcp.notion.com/mcp
 ```
 
-> **팁:** 팀에서 같은 MCP 서버를 쓰려면 `--scope project`로 추가하면 `.mcp.json` 파일이 생성되어 팀원 전원이 자동으로 사용할 수 있다.
+> **팁:** 팀에서 같은 MCP 서버를 쓰려면 `--scope project`로 추가하면 `.mcp.json` 파일이 생긴다. 팀원은 처음 열 때 서버를 승인하고 각자 로그인한 뒤 쓴다. **`.mcp.json`에 토큰 값을 적어 커밋하지 않는다** — 로그인(OAuth)을 쓰거나 `${TOKEN_이름}`처럼 환경변수로 적는다.
 
-> **참고:** Session 1에서 배운 것처럼, settings.json은 팀 공유용(Git 커밋)이고, settings.local.json은 개인 전용(Git 무시)이다. Hook 설정 중 팀 전체가 쓸 것은 settings.json에, 나만 쓸 것은 settings.local.json에 넣으면 된다. MCP 서버는 settings.json이 아니라 위 표대로 `.mcp.json`(팀 공유) 또는 `~/.claude.json`(개인)에 들어간다.
+> **참고:** Session 1에서 배운 것처럼, settings.json은 팀 공유용(Git 커밋)이고, settings.local.json은 개인 전용(커밋하지 않음)이다. Hook 설정 중 팀 전체가 쓸 것은 settings.json에, 나만 쓸 것은 settings.local.json에 넣으면 된다. MCP 서버는 settings.json이 아니라 위 표대로 `.mcp.json`(팀 공유) 또는 `~/.claude.json`(개인)에 들어간다.
 
 > 📎 **더 보기** (`references/more.md`, 물으면 펼친다): MCP 이전과 이후 · 사내(회사) 도구 연동 · 사내 도구 자동 설정과 활용 예시
 
@@ -122,7 +122,7 @@ MCP가 뭔지 쉽게 설명해줘. 내가 기획자인데, 유용한 MCP 서버 
 - A 오답: MCP는 학습 데이터가 아니라 도구 연결 규격이다 — 모델을 재학습시키지 않는다.
 - B 오답: 대화 기록 저장은 메모리 기능의 영역이다 — MCP의 역할이 아니다.
 
-**적용 문제 (시나리오):** 우리 팀 5명이 같은 Notion MCP 서버를 쓰고 싶다. 한 명이 설정하면 나머지도 자동으로 쓰게 하고 싶다.
+**적용 문제 (시나리오):** 우리 팀 5명이 같은 Notion MCP 서버를 쓰고 싶다. 한 명이 정한 설정을 나머지도 그대로 받게 하고 싶다.
 
 | 선택지 | 내용 |
 |--------|------|
@@ -130,6 +130,6 @@ MCP가 뭔지 쉽게 설명해줘. 내가 기획자인데, 유용한 MCP 서버 
 | B | `--scope project`로 추가해 `.mcp.json`을 만들고 Git에 커밋한다 |
 | C | 한 명의 `~/.claude.json`을 팀원들에게 복사해 붙여넣게 한다 |
 
-**정답:** B — `--scope project`는 프로젝트 루트에 `.mcp.json`을 만들고, 이를 Git으로 커밋하면 팀 전원이 자동으로 같은 서버를 쓴다.
+**정답:** B — `--scope project`는 프로젝트 루트에 `.mcp.json`을 만들고, 이를 Git으로 커밋하면 팀 전원이 같은 서버 설정을 받는다. 승인과 로그인은 팀원마다 한 번씩 한다.
 - A 오답: local 스코프는 나·이 프로젝트 전용이라 팀에 공유되지 않는다.
 - C 오답: 개인 설정 파일을 수동 복사하면 버전이 어긋나고 토큰까지 새어 나갈 위험이 있다.

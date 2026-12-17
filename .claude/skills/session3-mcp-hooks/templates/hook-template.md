@@ -1,6 +1,6 @@
 # Hook 설정 템플릿
 
-아래 템플릿을 참고하여 settings.json에 Hook을 추가하세요.
+아래 템플릿을 참고하여 개인용 `.claude/settings.local.json`에 Hook을 추가하고, 검증한 뒤 팀 공유용 `settings.json`으로 옮기세요. 기존 설정은 지우지 말고 `hooks` 항목만 합칩니다.
 `{...}` 부분을 자신의 업무에 맞게 채우면 됩니다.
 
 ---
@@ -55,11 +55,11 @@
 
 ## 기획자용 Hook 예시
 
-> **핵심:** 아래 예시는 참고용이다. 실제로는 Claude에게 원하는 자동화를 자연어로 설명하면 settings.json에 자동 추가해준다.
+> **핵심:** 아래 예시는 참고용이다. 실제로는 Claude에게 원하는 자동화를 자연어로 설명하면 설정 파일에 추가해준다.
 
 ### 파일 생성 기록
 
-파일을 만들 때마다 `./change-log.txt`에 시간 한 줄 추가 (명령 Hook의 `echo` 출력은 화면에 보이지 않는다. 화면에 띄우려면 JSON `systemMessage`를 반환해야 한다):
+파일을 만들 때마다 프로젝트 폴더의 `change-log.txt`에 시간 한 줄 추가 (명령 Hook의 `echo` 출력은 화면에 보이지 않는다. 화면에 띄우려면 JSON `systemMessage`를 반환해야 한다):
 
 ```json
 {
@@ -70,7 +70,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "date >> ./change-log.txt"
+            "command": "date >> \"$CLAUDE_PROJECT_DIR/change-log.txt\""
           }
         ]
       }
@@ -79,9 +79,19 @@
 }
 ```
 
+Git Bash가 없는 Windows에서는 안쪽 `hooks` 항목을 이렇게 쓴다:
+
+```json
+{
+  "type": "command",
+  "shell": "powershell",
+  "command": "Get-Date -Format o | Add-Content -LiteralPath (Join-Path $env:CLAUDE_PROJECT_DIR 'change-log.txt')"
+}
+```
+
 ### 산출물 자동 백업
 
-파일 생성 시 `./backups/` 폴더에 타임스탬프와 함께 복사본 생성:
+파일을 쓸 때마다 `backups/` 안에 새 폴더를 만들어 원래 이름 그대로 복사한다. 같은 초에 두 파일을 써도 서로 덮어쓰지 않는다. (`jq`가 설치된 macOS·Linux·Git Bash용):
 
 ```json
 {
@@ -92,7 +102,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "mkdir -p ./backups && cp \"$(cat /dev/stdin | jq -r '.tool_input.file_path')\" ./backups/$(date +%Y%m%d_%H%M%S)_backup"
+            "command": "f=$(jq -er '.tool_input.file_path') && mkdir -p \"$CLAUDE_PROJECT_DIR/backups\" && d=$(mktemp -d \"$CLAUDE_PROJECT_DIR/backups/$(date +%Y%m%d_%H%M%S).XXXXXX\") && cp \"$f\" \"$d/\""
           }
         ]
       }
@@ -114,7 +124,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"[$(date '+%H:%M:%S')] 파일 변경됨\" >> ./change-log.txt"
+            "command": "echo \"[$(date '+%H:%M:%S')] 파일 변경됨\" >> \"$CLAUDE_PROJECT_DIR/change-log.txt\""
           }
         ]
       }

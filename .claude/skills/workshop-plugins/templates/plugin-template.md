@@ -58,6 +58,8 @@
 }
 ```
 
+검사: 터미널에서 `claude plugin validate ./{marketplace-name}`
+
 설치: `/plugin marketplace add {마켓플레이스 폴더 경로}` → `/plugin install {plugin-name}@{marketplace-name}`
 
 ---
@@ -84,7 +86,7 @@
 
 | Plugin 이름 | 포함 요소 | 대상 |
 |------------|-----------|------|
-| `ux-research` | 리서치 브리프 Skill + 인터뷰 가이드 Command + 인사이트 분석 Agent | UX 리서치 �� |
+| `ux-research` | 리서치 브리프 Skill + 인터뷰 가이드 Command + 인사이트 분석 Agent | UX 리서치 팀 |
 | `service-planning` | PRD 작성 Skill + 경쟁사 스캔 Command + 스펙 리뷰 Agent | 서비스 기획 팀 |
 | `pmo-governance` | 출시 체크리스트 Skill + KPI 대시보드 Command + 품질 감사 Agent | PMO |
 | `data-ops` | 데이터 정리 Skill + SQL 생성 Command | 데이터 분석 팀 |

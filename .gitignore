@@ -1,0 +1,11 @@
+# 개인 설정 — 커밋하지 않는다
+CLAUDE.local.md
+.claude/settings.local.json
+
+# 학습자가 만드는 실습 산출물 (S1·S3)
+/outputs/
+/backups/
+/change-log.txt
+
+# Python
+__pycache__/

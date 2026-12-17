@@ -18,8 +18,31 @@ SKILLS = {
 }
 STOP_LINE = '실행이 끝나면 "완료" 또는 "다음"이라고 입력해주세요.'
 FILES = ["README.md", "progress.md"]
-REQUIRED = ["## EXPLAIN", "🎙️", "## EXECUTE", "✅ **이렇게 되면 성공:**",
-            "**막힐 때:**", "## QUIZ", "**정답:**", "**적용 문제"]
+# 절마다 그 절 안에 있어야 하는 표지
+REQUIRED = {"EXPLAIN": ["🎙️"],
+            "EXECUTE": ["✅ **이렇게 되면 성공:**", "**막힐 때:**", STOP_LINE],
+            "QUIZ": ["**문제:**", "**적용 문제"]}
+SESSION_IDS = dict(zip(SKILLS, ("S1", "S2", "S3", "S4", "WS")))
+
+
+def sections(text: str) -> list:
+    """펜스·HTML 주석을 뺀 본문을 '## ' 제목으로 나눈 (제목, 본문) 목록."""
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    text = re.sub(r"^(```+).*?^\1\s*$", "", text, flags=re.S | re.M)
+    parts = re.split(r"^## (.+)$", text, flags=re.M)
+    return [(h.strip(), body) for h, body in zip(parts[1::2], parts[2::2])]
+
+
+def check_quiz(quiz: str) -> list:
+    """문항 2개, 문항마다 정답 1개, 정답이 그 문항의 선택지에 있는지."""
+    items = re.split(r"^(?=\*\*(?:문제:|적용 문제))", quiz, flags=re.M)[1:]
+    errors = [] if len(items) == 2 else [f"퀴즈 {len(items)}문항 (2문항이어야 함)"]
+    for i, item in enumerate(items, 1):
+        answers = re.findall(r"^\*\*정답:\*\* ([A-Z])", item, re.M)
+        options = re.findall(r"^\| ([A-Z]) \|", item, re.M)
+        if len(answers) != 1 or answers[0] not in options:
+            errors.append(f"퀴즈 {i}번: 정답 {answers}, 선택지 {options}")
+    return errors
 
 
 def check_skill(skill: str, blocks: dict) -> list:
@@ -32,16 +55,15 @@ def check_skill(skill: str, blocks: dict) -> list:
             errors.append(f"{tag}: 파일 없음")
             continue
         text = path.read_text(encoding="utf-8")
-        errors += [f"{tag}: '{m}' 없음" for m in REQUIRED if m not in text]
-        if text.count("**정답:**") < 2:
-            errors.append(f"{tag}: 퀴즈 2문항 필요")
+        pairs = sections(text)
+        if [h for h, _ in pairs if h in REQUIRED] != list(REQUIRED):
+            errors.append(f"{tag}: 절이 EXPLAIN → EXECUTE → QUIZ 순서로 한 번씩이 아님")
+        secs = dict(pairs)
+        for sec, marks in REQUIRED.items():
+            errors += [f"{tag}: {sec}에 '{m}' 없음" for m in marks if m not in secs.get(sec, "")]
+        errors += [f"{tag}: {e}" for e in check_quiz(secs.get("QUIZ", ""))]
         if len(text.splitlines()) > 140:
             errors.append(f"{tag}: {len(text.splitlines())}줄 (140 이하)")
-        pos = [text.find(h) for h in ("## EXPLAIN", "## EXECUTE", "## QUIZ")]
-        if -1 not in pos and pos != sorted(pos):
-            errors.append(f"{tag}: 절 순서가 EXPLAIN → EXECUTE → QUIZ가 아님")
-        if STOP_LINE not in text:
-            errors.append(f"{tag}: Phase A 종료 문구 없음")
         if "references/more.md" in text and not (base / "references/more.md").exists():
             errors.append(f"{tag}: more.md를 가리키지만 없음")
     router = base / "SKILL.md"
@@ -55,12 +77,14 @@ def check_skill(skill: str, blocks: dict) -> list:
         row = re.search(rf"^\|\s*{num}\s*\|.*~\d+분.*$", rt, re.M)
         if not row or f"~{minutes}분" not in row.group(0):
             errors.append(f"{skill}/SKILL.md: 시작 표 Block {num} 행에 ~{minutes}분 없음")
-    # 템플릿 참조가 실제 파일을 가리키는지 (다른 세션의 템플릿을 가리킬 수 있다)
-    refs = set(re.findall(r"templates/([\w./-]+\.md)", "".join(
-        p.read_text(encoding="utf-8") for p in base.rglob("*.md"))))
-    for ref in refs:
-        if not list(SKILLS_DIR.glob(f"*/templates/{ref}")):
-            errors.append(f"{skill}: templates/{ref} 참조되지만 없음")
+    extra = {p.name for p in (base / "references").glob("block*.md")} - set(blocks)
+    errors += [f"{skill}: {n}이 목록에 없음" for n in sorted(extra)]
+    # 템플릿 경로: SKILL.md는 스킬 폴더 기준, 학습자가 보는 문서는 레포 루트 기준
+    for md in base.rglob("*.md"):
+        root = base if md == router else ROOT
+        for ref in re.findall(r"[\w./-]*templates/[\w.-]+\.md", md.read_text(encoding="utf-8")):
+            if not (root / ref).is_file():
+                errors.append(f"{skill}/{md.name}: {ref} 없음")
     for marker in ("STOP PROTOCOL", "산출물 확인"):
         if marker not in rt:
             errors.append(f"{skill}/SKILL.md: {marker} 없음")
@@ -71,7 +95,18 @@ def main() -> int:
     errors = []
     for skill, blocks in SKILLS.items():
         errors += check_skill(skill, blocks)
-    errors += [f"{f}: 파일 없음" for f in FILES if not (ROOT / f).exists()]
+    ids = [f"{SESSION_IDS[s]} Block {i}:" for s, b in SKILLS.items() for i in range(len(b))]
+    for f in FILES:
+        text = (ROOT / f).read_text(encoding="utf-8") if (ROOT / f).exists() else ""
+        errors += [f"{f}: '{i}' 줄 없음" for i in ids if i not in text]
+        if f == "README.md":
+            errors += [f"{f}: ~{sum(b.values())}분({s}) 없음" for s, b in SKILLS.items()
+                       if not re.search(rf"{s}/.*~{sum(b.values())}분", text)]
+            mins = [sum(b.values()) for b in SKILLS.values()]
+            core, opt = sum(mins[:2]), sum(mins[2:])      # 필수 S1·S2, 선택 S3·S4·WS
+            errors += [f"{f}: '{m}' 없음" for m in (
+                f"필수 약 {core}분(S1·S2) + 선택 약 {opt}분", f"| **필수** (~{core}분)",
+                f"| **선택** (~{opt}분)") if m not in text]
     total = sum(sum(b.values()) for b in SKILLS.values())
     if total != 171:
         errors.append(f"블록 합계 {total}분 (171이어야 함)")

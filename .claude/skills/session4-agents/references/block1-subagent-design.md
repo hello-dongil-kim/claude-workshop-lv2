@@ -18,10 +18,10 @@ Subagent는 `.claude/agents/<이름>.md` — 즉 `.claude/agents/` 폴더 안의
 | 필드 | 값 | 설명 |
 |------|-----|------|
 | `name` | `desk-researcher` | 에이전트 호출명. `@` 입력 후 목록에서 선택 (직접 입력은 `@agent-desk-researcher`) |
-| `description` | 트리거 키워드 포함 | 언제 이 에이전트가 활성화되는지 기술 |
-| `model` | `sonnet` | 사용할 모델. 보조 작업은 sonnet으로 비용 절약 |
+| `description` | 하는 일 + 맡길 상황 | 언제 이 에이전트가 활성화되는지 기술 |
+| `model` | `sonnet` | 사용할 모델. `opus`·`sonnet`·`haiku`·`fable`, 메인 대화와 같게 하려면 `inherit` |
 | `maxTurns` | `15` | 에이전트가 자율적으로 수행할 수 있는 최대 턴 수 |
-| `tools` | `WebSearch`, `Read`, `Write` | 에이전트가 사용할 수 있는 도구 목록 |
+| `tools` | `WebSearch` | 에이전트가 사용할 수 있는 도구 목록 |
 
 ### model 필드 선택 기준
 
@@ -56,14 +56,15 @@ Subagent는 `.claude/agents/<이름>.md` — 즉 `.claude/agents/` 폴더 안의
 Claude에게 이렇게 요청한다(예시는 desk-researcher):
 
 ```text
-@templates/subagent-template.md 를 참고해서 .claude/agents/desk-researcher.md 파일을 만들어줘.
+.claude/skills/session4-agents/templates/subagent-template.md 를 참고해서 .claude/agents/desk-researcher.md 파일을 만들어줘. 같은 이름이 이미 있으면 덮어쓰지 말고 알려줘.
 역할: 데스크 리서치 — 주어진 주제를 조사해 구조화된 요약본을 반환
-description 트리거 키워드: 리서치해줘, 조사해줘, 시장 분석, 경쟁사 분석
-model: sonnet / tools: WebSearch, Read, Write
+맡길 상황(description): 시장·경쟁사·트렌드 조사를 요청할 때
+model: sonnet / tools: WebSearch
 산출물: 핵심 발견 3~5개 → 상세 분석 → 출처 → 한계 순서
 ```
 
 - Claude가 만든 `.md` 파일을 열어 frontmatter(name/description/model/tools)를 검토한다.
+- 요약을 대화로 돌려받는 일이라 `WebSearch`면 된다. 내 파일을 읽어야 하면 `Read`, 파일로 저장해야 하면 `Write`를 그때 더한다.
 - **핵심: YAML 문법을 몰라도 된다. Claude에게 시키고 결과만 검토하면 된다.**
 
 **Step 2: 목록에 떴는지 확인**
@@ -83,7 +84,7 @@ model: sonnet / tools: WebSearch, Read, Write
 - `@` 입력 후 목록에서 `desk-researcher`를 골라도 된다. 이때는 `@"desk-researcher (agent)"` 형태로 들어간다.
 
 - 에이전트가 **별도 컨텍스트**에서 조사하고, 메인 대화에는 정해진 형식(핵심 발견 → 상세 → 출처 → 한계)의 요약본만 돌아오는지 확인한다.
-- 결과가 기대와 다르면: "역할 설명을 이렇게 바꿔줘", "tools에 WebSearch도 추가해줘" 등으로 정의 파일을 수정하고 다시 호출한다.
+- 결과가 기대와 다르면: "역할 설명을 이렇게 바꿔줘", "tools에 Read도 추가해줘" 등으로 정의 파일을 수정하고 다시 호출한다.
 
 **Step 4: 내 업무용으로 한 번 더**
 
@@ -92,7 +93,7 @@ model: sonnet / tools: WebSearch, Read, Write
 > ✅ **이렇게 되면 성공:** `.claude/agents/<이름>.md`를 만든 뒤 `@` 자동완성 목록에 그 이름이 보이고, `@agent-<이름> [지시]`(또는 목록에서 선택)로 호출했을 때 정의한 산출물 형식대로 결과가 돌아오면 — 생성→호출→결과 확인까지 완주한 것이다.
 
 **막힐 때:**
-- `@` 목록에 안 보이면 경로가 `.claude/agents/{에이전트명}.md`인지 확인한다. 이 세션에서 `.claude/agents/` 폴더를 처음 만들었다면 Claude Code를 다시 시작한 뒤 호출한다.
+- `@` 목록에 안 보이면 경로가 `.claude/agents/{에이전트명}.md`인지 확인한다. 새 파일은 보통 몇 초 안에 인식된다. 그래도 안 보이면 Claude Code를 다시 시작한 뒤 호출한다.
 - `@agent-에이전트명`으로 호출이 안 되면 frontmatter의 `name`과 호출명이 글자까지 같은지 본다(하이픈·밑줄).
 - 에이전트가 도구를 못 쓰면 frontmatter의 `tools:`에 필요한 도구가 있는지 본다.
 - 그래도 안 되면 Claude에게 "정의 파일을 확인하고 문제를 찾아줘"라고 시킨다. 단계별 문구는 `references/more.md`의 "자주 발생하는 문제와 해결법"에 있다.

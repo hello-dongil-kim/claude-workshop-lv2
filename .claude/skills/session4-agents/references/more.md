@@ -20,14 +20,12 @@
 name: desk-researcher
 description: |
   데스크 리서치 전문 에이전트.
-  "리서치해줘", "조사해줘", "시장 분석", "경쟁사 분석" 키워드에 트리거.
   주어진 주제를 조사하고 구조화된 요약본을 반환한다.
+  사용자가 시장·경쟁사·트렌드 조사를 요청할 때 사용한다.
 model: sonnet
 maxTurns: 15
 tools:
   - WebSearch
-  - Read
-  - Write
 ---
 
 # Desk Researcher
@@ -56,10 +54,10 @@ tools:
 
 | 에이전트명 | 역할 | 주요 도구 |
 |------------|------|-----------|
-| `desk-researcher` | 시장/경쟁사/트렌드 리서치 | WebSearch, Read, Write |
+| `desk-researcher` | 시장/경쟁사/트렌드 리서치 | WebSearch (파일로 저장하면 Write 추가) |
 | `meeting-scribe` | 회의록 정리 및 액션 아이템 추출 | Read, Write |
 | `data-formatter` | 데이터 정리, 포맷 변환, 테이블 구조화 | Read, Write |
-| `ux-reviewer` | 사용성 체크리스트 기반 리뷰 | Read, Write |
+| `ux-reviewer` | 사용성 체크리스트 기반 리뷰 | Read |
 
 ## Block 1 · 자주 발생하는 문제와 해결법
 
@@ -68,7 +66,7 @@ tools:
 | `@` 자동완성 목록에 에이전트가 안 보임 | 파일 위치 오류 | `.claude/agents/{에이전트명}.md` 경로 확인 |
 | `@agent-에이전트명`으로 호출이 안 됨 | name 필드 불일치 | `.md` 파일 frontmatter의 `name`과 호출명이 같은지 확인 |
 | 에이전트가 도구를 사용하지 못함 | tools 목록 누락 | frontmatter의 `tools:` 에 필요한 도구 추가 (WebSearch, Read 등) |
-| 결과 품질이 기대 이하 | model 또는 maxTurns 부족 | 복잡한 분석은 `model: opus`, 탐색 작업은 `maxTurns: 20` 이상 |
+| 결과 품질이 기대 이하 | model 또는 maxTurns 부족 | 복잡한 분석은 `model: opus`, 탐색이 긴 작업은 `maxTurns: 20` 이상 |
 
 **안 되면 이것부터 확인 — 디버깅 3단계:**
 
@@ -84,7 +82,7 @@ tools:
   → YAML 구문 오류 등 꼬인 설정 해결
 
 3단계: 설정 비교 요청
-  "내 에이전트 정의 파일과 @templates/subagent-template.md를
+  "내 에이전트 정의 파일과 .claude/skills/session4-agents/templates/subagent-template.md를
    비교해서 빠진 부분을 알려줘."
   → 템플릿과의 차이에서 원인 발견
 ```
@@ -131,8 +129,8 @@ tools:
 ---
 name: service-lead
 description: |
-  서비스 기획 총괄 에이전트. 새 서비스 분석, 종합 보고, 기획 총괄 키워드에 트리거.
-  시장/사용자/기술 분석 결과를 취합하여 종합 판단을 내린다.
+  서비스 기획 총괄 에이전트. 시장 분석을 맡기고 그 결과로 종합 판단을 내린다.
+  사용자가 새 서비스의 검토나 종합 보고를 요청할 때 사용한다.
 model: opus
 maxTurns: 25
 tools:
@@ -142,18 +140,16 @@ tools:
 ---
 
 ## 역할
-서비스 기획 프로젝트의 총괄 에이전트. 각 전문 에이전트에게 분석을 위임하고 결과를 취합한다.
+서비스 기획 프로젝트의 총괄 에이전트. 시장 분석을 전문 에이전트에게 위임하고 결과를 취합한다. (사용자·기술 분석도 맡기려면 같은 방식으로 정의 파일을 더 만든다.)
 
 ## 워크플로우
 1. 프로젝트 목표와 분석 범위를 정의
-2. @market-researcher에게 시장 분석 위임
-3. @user-researcher에게 사용자 분석 위임
-4. 각 결과를 취합하여 종합 보고서 작성
+2. Agent 도구로 market-researcher에 시장 분석을 위임
+3. 결과를 취합하여 종합 보고서 작성
 
 ## 산출물 형식
 ### [프로젝트명] 종합 분석 보고서
 - **시장 분석 요약**: (market-researcher 결과)
-- **사용자 분석 요약**: (user-researcher 결과)
 - **종합 판단**: Go/No-Go 및 근거
 - **다음 단계**: 액션 아이템
 ```
@@ -164,13 +160,11 @@ tools:
 ---
 name: market-researcher
 description: |
-  시장 리서치 에이전트. 시장 규모, 경쟁사, 트렌드 분석 키워드에 트리거.
+  시장 리서치 에이전트. 시장 규모·경쟁사·트렌드 조사를 맡길 때 사용한다.
 model: sonnet
 maxTurns: 15
 tools:
   - WebSearch
-  - Read
-  - Write
 ---
 
 ## 역할
@@ -195,5 +189,5 @@ tools:
 |------|------|
 | "이 주제 리서치해줘" | Subagent 1개 |
 | "회의록 정리해줘" | Subagent 1개 |
-| "새 서비스의 시장성, 사용자 니즈, 기술 타당성, 수익 모델을 종합 분석해줘" | Agent Teams |
+| "새 서비스의 시장성, 사용자 니즈, 기술 타당성, 수익 모델을 서로 맞춰 보며 종합 분석해줘" | Agent Teams |
 | "경쟁사 3곳을 비교 분석해줘" | Subagent 1개 (또는 병렬 3개) |

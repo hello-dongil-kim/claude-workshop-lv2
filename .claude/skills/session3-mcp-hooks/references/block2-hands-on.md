@@ -4,17 +4,17 @@
 
 > 🎙️ **설명 대본 (이대로 말하듯, ≤6줄 — 낭독 금지, 요약만)**
 > - 도구 하나를 연결하고 Hook 하나를 건다. 둘 다 Claude에게 시킨다.
-> - MCP 순서: 도구 선택 → 연결 → `/mcp`로 확인 → 간단한 요청으로 테스트.
-> - Hook 순서: 요청 → settings.json에 추가됨 → 테스트 파일로 확인.
-> - 명령 Hook의 출력은 화면에 안 보인다. `change-log.txt` 파일로 확인한다.
+> - MCP 순서: 도구 선택 → 등록 → `/mcp`에서 로그인 → 읽기 요청으로 테스트.
+> - Hook 순서: 개인 설정(`settings.local.json`)에 추가 → 테스트 파일로 확인 → 실습 뒤 정리.
+> - 명령 Hook의 출력은 화면에 안 보인다. `change-log.txt`의 줄 수가 하나 늘었는지로 확인한다.
 > - 안 되면 Claude에게 설정 파일을 보고 원인을 찾게 한다.
 
 ### MCP 연결 순서
 
 1. **도구 선택** — 가장 자주 쓰는 것부터 (Notion 추천)
-2. **연결 명령어 실행** — `claude mcp add --transport http [이름] [URL]`
-3. **확인** — `/mcp`로 연결 상태 확인
-4. **테스트** — 간단한 요청으로 작동 확인
+2. **등록** — 터미널에서 `claude mcp add --transport http [이름] [URL]`
+3. **로그인** — Claude Code에서 `/mcp` → 서버 선택 → 브라우저에서 인증 → 연결됨으로 바뀌었는지 확인
+4. **테스트** — 읽기만 하는 요청으로 작동 확인
 
 ### 주요 MCP 서버 연결 명령어
 
@@ -37,8 +37,9 @@
 ### Hook 설정 순서
 
 1. Claude에게 Hook 설정 요청
-2. settings.json에 자동 추가됨
-3. 테스트로 동작 확인
+2. 개인용 `.claude/settings.local.json`에 추가됨 (팀 공유용 settings.json은 검증한 뒤에)
+3. 시험 전후 줄 수를 비교해 동작 확인
+4. 실습이 끝나면 그 Hook만 제거
 
 ### 자주 발생하는 문제와 해결법
 
@@ -46,7 +47,7 @@
 | ---- | ---- | ---- |
 | `/mcp`에 서버가 안 보임 | CLI 명령어 오타 또는 URL 오류 | `claude mcp list`로 등록 상태 확인. 안 되면 삭제 후 재등록 |
 | MCP 연결은 됐는데 요청이 실패 | OAuth 인증 만료 또는 권한 부족 | claude.ai Customize → Connectors에서 Disconnect → 재연결 |
-| Hook이 실행되지 않음 | matcher 값이 실제 도구명과 불일치 | `Write`, `Edit`, `Read` 등 정확한 도구명 사용. 대소문자 구분 |
+| Hook이 실행되지 않음 | matcher 값이 실제 도구명과 불일치 | `Write`, `Edit`, `Read`처럼 도구 이름을 그대로 쓴다. 여럿이면 `Edit\|Write` |
 | Hook 실행 시 에러 발생 | 쉘 스크립트 구문 오류 | 터미널에서 command 부분만 직접 실행하여 오류 확인 |
 
 > 📎 **더 보기** (`references/more.md`, 물으면 펼친다): 오늘 할 것 · 디버깅 3단계
@@ -60,7 +61,7 @@
 **Step 1: MCP 서버 연결**
 - 아래 중 하나를 선택해서 실행:
 
-옵션 A (Notion — CLI):
+옵션 A (Notion — 워크숍 폴더의 **터미널**에서 실행. Claude Code 입력창이 아니다):
 ```
 claude mcp add --transport http notion https://mcp.notion.com/mcp
 ```
@@ -79,28 +80,27 @@ claude.ai → Customize → Connectors → 원하는 서비스에서 Connect to 
 ```
 /mcp
 ```
-연결된 서버가 보이면, 간단한 테스트 요청:
-```
-Notion에서 최근 수정한 페이지 3개를 보여줘
-```
+- 로그인이 필요하다고 나오면 그 서버를 골라 브라우저에서 인증한다. 새로 등록한 서버가 안 보이면 새 대화를 연다.
+- 연결됨으로 바뀌면 **내가 연결한 서비스**에 읽기 요청을 하나 보낸다. 예: `"Notion에서 최근 수정한 페이지 3개의 제목만 보여줘"`, `"Slack에서 내가 속한 채널 이름 3개만 보여줘"`
 
 **Step 3: Claude에게 Hook 설정 시키기**
 
 ```text
-파일을 생성할 때마다 ./change-log.txt에 현재 시간을 한 줄 추가하는 Hook을 설정해줘.
-설정 완료 후, 제대로 작동하는지 테스트 파일을 하나 만들어서 change-log.txt를 확인해줘.
+파일을 생성할 때마다 프로젝트 폴더의 change-log.txt에 현재 시간을 한 줄 추가하는 Hook을 설정해줘.
+.claude/settings.local.json의 기존 내용은 그대로 두고 PostToolUse / Write Hook만 더해줘. 로그 경로는 $CLAUDE_PROJECT_DIR 기준으로.
+그다음 change-log.txt의 줄 수를 세고(없으면 0), outputs/hook-test.md를 Write로 새로 만든 뒤, 줄 수가 1 늘었는지 보여줘.
 ```
 
-- Claude가 settings.json에 Hook을 추가하고, 테스트까지 해줌
+- 명령은 macOS·Linux와 Git Bash가 있는 Windows에서 `date >> "$CLAUDE_PROJECT_DIR/change-log.txt"`다. Git Bash가 없는 Windows용 명령은 `.claude/skills/session3-mcp-hooks/templates/hook-template.md`에 있다
 - **핵심: Hook의 JSON 문법을 직접 쓸 필요 없다. Claude에게 "이런 자동화를 걸어줘"라고 말하면 된다**
-- 결과가 기대와 다르면: "matcher를 Write 대신 Edit으로 바꿔줘" 등 수정 지시
+- **정리:** "완료"를 입력해 확인을 받은 **뒤에** `"방금 추가한 change-log Hook만 settings.local.json에서 제거해줘"`라고 시킨다
 
-> ✅ **이렇게 되면 성공:** ① `/mcp`에 방금 추가한 서버가 목록에 보이고, ② 테스트 파일을 만들었을 때 `./change-log.txt`에 시간 한 줄이 자동으로 추가되면 성공. (명령 Hook의 출력은 화면에 보이지 않으니, 파일로 확인한다.)
+> ✅ **이렇게 되면 성공:** ① `/mcp`에 방금 추가한 서버가 연결됨으로 보이고 읽기 요청에 답이 왔으며, ② 테스트 파일을 만든 뒤 `change-log.txt`가 N줄에서 N+1줄이 되고 마지막 줄이 방금 시각이면 성공.
 
 **막힐 때:**
 - `/mcp`에 서버가 안 보이면 `claude mcp list`로 등록 상태를 본다. 안 되면 삭제 후 다시 등록한다.
-- Hook이 안 돌면 matcher가 `Write`·`Edit`처럼 정확한 도구명인지(대소문자 구분) 확인한다.
-- 회사 규정으로 외부 연결이 안 되면 Step 1~2는 건너뛰고 Step 3만 한다. 이 경우 `change-log.txt`에 한 줄이 생기면 완료다.
+- 줄 수가 안 늘면 matcher가 `Write`인지, 시험 파일이 **새로 만든** 파일인지(수정은 `Edit`이다) 확인한다. 손으로 명령을 돌려 생긴 줄은 성공으로 치지 않는다.
+- 회사 규정으로 외부 연결이 안 되면 Step 1~2는 건너뛰고 Step 3만 한다. 이 경우 줄 수가 1 늘면 완료다.
 - 그 밖의 증상은 위 "자주 발생하는 문제와 해결법" 표를 본다.
 
 ---
