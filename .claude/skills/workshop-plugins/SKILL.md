@@ -55,7 +55,7 @@ description: |
 | Block | 확인할 것 |
 |-------|-----------|
 | 0 | 이 대화 — 설치 목록에서 본 `플러그인명:스킬명` 하나, 또는 목록이 비어 있었다는 사실을 학습자가 적었다 |
-| 1 | 묶을 Skill의 원본 `SKILL.md` + 플러그인 폴더의 `.claude-plugin/plugin.json` + 설치 목록과 `{플러그인명}:{스킬명}` 호출에서 무엇이 보였는지 학습자가 적은 한 줄 (설치 명령만 없는 환경은 `plugin.json`까지 보고 설치 목록은 보지 않는다. 회사 규정으로 설치가 막힌 환경은 `plugin.json`과 설치 목록을 보지 않는다. 원본 SKILL.md와 그 Skill의 호출 결과만 확인한다. 자동·수동 호출 모두 인정) |
+| 1 | 묶을 Skill의 원본 `SKILL.md` + 플러그인 폴더의 `.claude-plugin/plugin.json` + 설치 목록과 `{플러그인명}:{스킬명}` 호출에서 무엇이 보였는지 학습자가 적은 한 줄 (설치 명령만 없는 환경은 `plugin.json`, 마켓플레이스 폴더의 `.claude-plugin/marketplace.json`, 플러그인 폴더의 `skills/{스킬명}/SKILL.md`까지 보고 설치 목록은 보지 않는다. 호출은 원본 `/{스킬명}` 실행 결과로 본다. 회사 규정으로 설치가 막힌 환경은 `plugin.json`과 설치 목록을 보지 않는다. 원본 SKILL.md와 그 Skill의 호출 결과만 확인한다. 자동·수동 호출 모두 인정) |
 
 ### 절대 하지 않을 것
 - Phase A에서 AskUserQuestion 호출
