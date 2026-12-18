@@ -88,7 +88,7 @@ claude.ai → Customize → Connectors → 원하는 서비스에서 Connect to 
 ```text
 파일을 생성할 때마다 프로젝트 폴더의 change-log.txt에 현재 시간을 한 줄 추가하는 Hook을 설정해줘.
 .claude/settings.local.json의 기존 내용은 그대로 두고 PostToolUse / Write Hook만 더해줘. 로그 경로는 $CLAUDE_PROJECT_DIR 기준으로.
-그다음 change-log.txt의 줄 수를 세고(없으면 0), outputs/hook-test.md를 Write로 새로 만든 뒤, 줄 수가 1 늘었는지 보여줘.
+그다음 change-log.txt의 줄 수를 세고(없으면 0), outputs/에 아직 없는 이름(hook-test.md가 이미 있으면 hook-test-2.md)으로 Write로 새 파일을 만든 뒤, 줄 수가 1 늘었는지 보여줘.
 ```
 
 - 명령은 macOS·Linux와 Git Bash가 있는 Windows에서 `date >> "$CLAUDE_PROJECT_DIR/change-log.txt"`다. Git Bash가 없는 Windows용 명령은 `.claude/skills/session3-mcp-hooks/templates/hook-template.md`에 있다
