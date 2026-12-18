@@ -85,7 +85,7 @@ Session 1  →  Session 2  →  Session 3  →  Session 4  →  Workshop
 | ---- | ---- | ---- | ------ | --------- |
 | **S1** | CLAUDE.md — 프로젝트 브리핑 + 핵심 작업법 | 4 | 나만의 CLAUDE.md | `/session1-claude-md` |
 | **S2** | Skills — 자동으로 불러오는 전문 지식 | 3 | 스킬 파일 1개 | `/session2-skills` |
-| **S3** | MCP & Hooks — 도구 연결과 자동 실행 | 3 | MCP 연결 + Hook 설정 | `/session3-mcp-hooks` |
+| **S3** | MCP & Hooks — 도구 연결과 자동 실행 | 3 | MCP 연결 + Hook 동작 확인 | `/session3-mcp-hooks` |
 | **S4** | Agents — 작업 위임 | 3 | Subagent 설계 | `/session4-agents` |
 | **WS** | Plugins — 팀에 배포하기 | 2 | 스킬 1개를 담아 내 컴퓨터에 설치한 플러그인 | `/workshop-plugins` |
 
